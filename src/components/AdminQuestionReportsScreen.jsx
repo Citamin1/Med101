@@ -121,7 +121,7 @@ export default function AdminQuestionReportsScreen({ onBack, hideBack = false, q
             {editingKey === g.key ? (
               <QuestionEditor
                 mainSubject={g.mainSubject}
-                question={questions.find((x) => x.q === g.q && (x.s || '') === g.s && subjectGroup[x.s] === g.mainSubject) || g}
+                question={questions.find((x) => x.q === g.q && (x.s || '') === g.s && subjectGroup[x.s] === g.mainSubject && JSON.stringify(x.o) === JSON.stringify(g.o)) || g}
                 saveLabel="Save & mark fixed"
                 onCancel={() => setEditingKey(null)}
                 onSaved={async () => { setEditingKey(null); await resolve(g, 'fixed'); }}

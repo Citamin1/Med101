@@ -169,7 +169,9 @@ def edit_question(body):
     fixed = {'q': q.strip(), 'o': [o.strip() for o in options], 'c': c}
 
     def matches(item):
-        return item.get('q') == old_q and (item.get('s') or '') == old_s
+        # Options are compared too: some questions share their wording.
+        return (item.get('q') == old_q and (item.get('s') or '') == old_s
+                and item.get('o') == original.get('o'))
 
     try:
         db = firestore.client()
