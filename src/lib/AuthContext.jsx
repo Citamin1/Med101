@@ -81,6 +81,7 @@ async function sendWelcomeEmail(user) {
     const idToken = await user.getIdToken();
     await fetch('/api/send-welcome-email', {
       method: 'POST',
+      keepalive: true, // still sent if auth.med101.space redirects away
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${idToken}`,
@@ -105,6 +106,7 @@ async function sendAccountCreatedTelegram(
 
     await fetch('/api/telegram/account-created', {
       method: 'POST',
+      keepalive: true, // still sent if auth.med101.space redirects away
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${idToken}`,

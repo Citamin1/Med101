@@ -64,6 +64,7 @@ export default async function handler(req, res) {
     ![
       'https://med101.space',
       'https://www.med101.space',
+      'https://auth.med101.space',
     ].includes(origin)
   ) {
     return json(res, 403, {
