@@ -1,48 +1,81 @@
-# Med101
+<p align="center"><img src="public/icon-192.png" alt="Med101 icon" width="96"></p>
 
-Med101 is a medical-learning website for studying subjects, practicing quizzes, reviewing incorrect or flagged questions, tracking quiz history, and using study/community tools.
+<h1 align="center">Med101</h1>
+<p align="center"><b>Learn. Practice. Improve.</b><br>
+A study and MCQ practice platform for MBBS students.</p>
+<p align="center"><a href="https://med101.space"><b>med101.space</b></a></p>
 
-## Technology
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="Home screen with semesters and subjects" width="300">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/sign-in.png" alt="Sign-in screen" width="300">
+</p>
 
-- React 19 and Vite
-- Firebase for authentication and application data
-- Vercel for deployment and analytics
-- Optional Capacitor work for an Android app wrapper
+## Features
 
-## Local development
+**Study**
+- 10,000+ multiple-choice questions, organised by semester, subject and topic
+- Quizzes and mock exams
+- Review of wrong and important questions, plus weak topics
+- Quiz history and resume where you left off
+- Question search, answer keys, a PDF library and exam countdowns
 
-Requirements: a supported Node.js version and npm.
+**Together**
+- Friends and Challenge Rooms
+- Leaderboard and live online count
+
+**Account and app**
+- Google or email sign-in, with one active device per account
+- Guest view of the semesters and subjects before signing in
+- Push notifications and question reporting
+
+**Admin**
+- Question upload and fixes, broadcasts, notices, exam schedule, user management, analytics and backups
+
+## Tech stack
+
+| Part | Uses |
+| --- | --- |
+| Frontend | React 19, Vite, React Router |
+| Data and sign-in | Firebase (Authentication, Firestore, Realtime Database) |
+| Server functions | Python on Vercel (`api/`) |
+| Hosting | Vercel |
+| Backup | Firebase Hosting and Cloud Functions (see [backup/](backup/README.md)) |
+
+## Project layout
+
+| Folder | Contents |
+| --- | --- |
+| `src/` | React app |
+| `api/` | Server functions |
+| `public/` | Question data, answer keys, images and icons |
+| `scripts/` | Build and maintenance scripts |
+| `backup/` | Firebase fallback |
+
+## Run locally
+
+Needs a recent Node.js and npm.
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Quality checks
+Before pushing:
 
 ```bash
 npm run lint
 npm run build
 ```
 
-Run both checks before merging or deploying meaningful changes. A successful local build does not by itself verify Firebase permissions or production behavior.
+## Configuration
 
-## Configuration and secrets
+See `.env.example`. Never commit API keys, service-account credentials, bot tokens or real user data.
 
-Use the environment variables configured for the intended deployment environment. Never commit private API keys, service-account credentials, bot tokens, payment secrets, or real user data. Client-side Firebase configuration is not a substitute for correctly configured Firestore and Storage security rules.
+## Content
 
-## Deployment
+The questions and answer keys belong to the college or their original authors. Med101 does not claim ownership of them.
 
-The production website is hosted through Vercel. The `react-rebuild` branch is the current working branch for the React rebuild. Confirm the Vercel build and deployment status before assuming a commit is live.
+## Contact
 
-## Project guidance
-
-See [the Med101 product roadmap](docs/PRODUCT_ROADMAP.md) for the prioritized plan covering reliability, student experience, security, notifications, admin workflows, accessibility, performance, and operations.
-
-## Change guidelines
-
-- Preserve Med101's black/charcoal and muted slate-blue brand palette.
-- Keep changes focused and reviewable.
-- Protect the core dashboard-to-quiz flow from unnecessary loading or visual changes.
-- Test loading, empty, error, and success states.
-- Do not overwrite unrelated in-progress work; review patches separately before applying them.
+support@med101.space
