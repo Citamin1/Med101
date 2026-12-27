@@ -96,3 +96,9 @@
   color: var(--text); background: transparent; border: 1px solid var(--g-border);
 }
 .rpt-letters button[aria-pressed="true"] { color: #06210f; background: #34d399; border-color: #34d399; }
+.rpt-text label { display: block; margin-top: 10px; font-size: 12px; font-weight: 700; }
+.rpt-text textarea {
+  box-sizing: border-box; display: block; width: 100%; margin-top: 4px; padding: 10px 12px;
+  border-radius: 12px; font-family: inherit; font-size: 16px; font-weight: 400; resize: vertical;
+  color: var(--text); background: transparent; border: 1px solid var(--g-border);
+}
