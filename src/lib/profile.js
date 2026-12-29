@@ -121,8 +121,8 @@ export async function importGooglePhoto(user) {
   }
 }
 
-// Usernames have no length or character limit - anything the student
-// types is allowed. Only two light clean-ups: a leading "@" is dropped
+// Usernames can't contain spaces or invisible characters; otherwise there is
+// no character limit. Only two light clean-ups: a leading "@" is dropped
 // (the UI already shows one) and case/Unicode-form differences don't
 // count as different names, so "Sanjana" and "sanjana" can't both exist.
 export function cleanUsername(name) {
@@ -165,6 +165,10 @@ export async function checkUsernameAvailable(rawName) {
 export function usernameFormatError(rawName) {
   const normalized = normalize(rawName);
   if (!normalized) return 'Please enter a username.';
+  // Spaces, tabs, and blank-looking characters (zero-width, Braille blank, Hangul filler).
+  if (/[\s\u00AD\u115F\u1160\u180E\u200B-\u200F\u2060-\u2064\u2800\u3164\uFFA0]/.test(cleanUsername(rawName))) {
+    return 'Usernames can\u2019t contain spaces. Try an underscore instead, like claude_m.';
+  }
   if (usernameDocId(rawName).length > MAX_DOC_ID_LENGTH) return 'That username is too long.';
   return null;
 }
