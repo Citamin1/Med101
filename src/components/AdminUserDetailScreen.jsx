@@ -634,7 +634,7 @@ export default function AdminUserDetailScreen({ onBack, initialUid , hideBack = 
             {!result.disabled && reasonFor === result.uid && (
               <div style={{ marginBottom: 12 }}>
                 <button type="button" className="aud-btn" style={{ marginBottom: 8 }}
-                  onClick={() => setReason('This account was created with a fake or invalid email address. Contact support with your real email to get it restored.')}>
+                  onClick={() => setReason('Your account has been disabled because the email address used to register appears to be invalid or could not be verified. To restore access, please contact support with a valid email address that you own.')}>
                   Use "fake email" reason
                 </button>
                 <textarea className="auth-input" rows={3} maxLength={500} value={reason}
