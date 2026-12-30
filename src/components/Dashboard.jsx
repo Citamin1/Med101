@@ -285,7 +285,7 @@ const SLOTS = [
       "Twilight study",
       "Recap time",
       "Back home",
-      "Evening rounds",
+      "Sundown session",
       "Revision o'clock",
       "Nice to see you",
       "Unwind and learn",
