@@ -158,6 +158,9 @@ export async function checkUsernameAvailable(rawName) {
   return !snap.exists();
 }
 
+// Emoji, flags and keycaps.
+const EMOJI = /[\p{Extended_Pictographic}\p{Regional_Indicator}\u20E3]/u;
+
 // Format-only check, no network call - safe to use before the user is
 // signed in (e.g. signup step 1), since Firestore rules require auth
 // for reads on `usernames`. Real uniqueness is still only settled by
@@ -169,6 +172,7 @@ export function usernameFormatError(rawName) {
   if (/[\s\u00AD\u115F\u1160\u180E\u200B-\u200F\u2060-\u2064\u2800\u3164\uFFA0]/.test(cleanUsername(rawName))) {
     return 'Usernames can\u2019t contain spaces. Try an underscore instead, like claude_m.';
   }
+  if (EMOJI.test(rawName)) return 'Usernames can\u2019t contain emoji.';
   if (usernameDocId(rawName).length > MAX_DOC_ID_LENGTH) return 'That username is too long.';
   return null;
 }
@@ -182,6 +186,7 @@ export async function updateDisplayName(user, newName) {
   await assertNameNotLocked(user.uid);
   const trimmed = newName.trim();
   if (!trimmed) throw new Error('Name cannot be empty.');
+  if (EMOJI.test(trimmed)) throw new Error('Names can\u2019t contain emoji.');
   await updateProfile(user, { displayName: trimmed });
   await setDoc(doc(db, 'users', user.uid), { displayName: trimmed }, { merge: true });
 }
