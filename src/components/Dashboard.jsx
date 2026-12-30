@@ -26,11 +26,9 @@ function kyrgyzstanNow() {
   return new Date(utcMs + 6 * 60 * 60 * 1000);
 }
 
-// One time-of-day slot each: headings, an emoji and short nudges. Both
-// are picked at random on each app open, and stay put while the app is
-// open (no flicker on re-render).
-const PICK_TITLE = Math.floor(Math.random() * 1e6);
-const PICK_NUDGE = Math.floor(Math.random() * 1e6);
+// One time-of-day slot each: headings, an emoji and short nudges. Each
+// device goes through them in random order and repeats one only after it
+// has shown all the others (see drawPick).
 const SLOTS = [
   {
     from: 0, to: 5, emoji: '🦉',
@@ -363,13 +361,33 @@ const SLOTS = [
   },
 ];
 
+// One pick per app open, so the text doesn't flicker on re-render.
+const picks = {};
+
+function drawPick(key, list) {
+  if (picks[key] !== undefined) return list[picks[key]];
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(`med101-greet-${key}`)) || {};
+  } catch { /* storage blocked: plain random */ }
+  let left = Array.isArray(saved.left) ? saved.left.filter((i) => i < list.length) : [];
+  if (!left.length) left = list.map((_, i) => i).filter((i) => i !== saved.last);
+  const [index] = left.splice(Math.floor(Math.random() * left.length), 1);
+  try {
+    localStorage.setItem(`med101-greet-${key}`, JSON.stringify({ left, last: index }));
+  } catch { /* ignore */ }
+  picks[key] = index;
+  return list[index];
+}
+
 function getGreeting(kgNow, questionsToday) {
   const hour = kgNow.getHours();
   const slot = SLOTS.find((x) => hour >= x.from && hour < x.to) || SLOTS[0];
-  let nudge = slot.nudges[PICK_NUDGE % slot.nudges.length];
+  let nudge;
   if (questionsToday >= 30) nudge = 'You are on fire today - keep the momentum going! 🔥';
   else if (questionsToday >= 10) nudge = 'Nice pace today - one more round?';
-  const title = slot.titles[PICK_TITLE % slot.titles.length];
+  else nudge = drawPick(`nudge-${slot.from}`, slot.nudges);
+  const title = drawPick(`title-${slot.from}`, slot.titles);
   return { title, emoji: slot.emoji, nudge };
 }
 
