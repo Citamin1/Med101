@@ -361,6 +361,22 @@ const SLOTS = [
   },
 ];
 
+// Shown instead of the time-of-day nudges once a student has practised a lot today.
+const NICE_PACE = [
+  'Nice pace today - one more round?',
+  'Good going today. Keep it rolling.',
+  'Solid work so far. Fancy another set?',
+  'You are building momentum - add one more topic.',
+  'Great effort today. A short round more?',
+];
+const ON_FIRE = [
+  'You are on fire today - keep the momentum going! 🔥',
+  'What a day! Your practice is really adding up. 🔥',
+  'Unstoppable today. Take a sip of water and carry on. 🔥',
+  'Huge effort today - future you says thanks. 🔥',
+  'Brilliant work. Remember to take a short break too. 🔥',
+];
+
 // One pick per app open, so the text doesn't flicker on re-render.
 const picks = {};
 
@@ -384,8 +400,8 @@ function getGreeting(kgNow, questionsToday) {
   const hour = kgNow.getHours();
   const slot = SLOTS.find((x) => hour >= x.from && hour < x.to) || SLOTS[0];
   let nudge;
-  if (questionsToday >= 30) nudge = 'You are on fire today - keep the momentum going! 🔥';
-  else if (questionsToday >= 10) nudge = 'Nice pace today - one more round?';
+  if (questionsToday >= 30) nudge = drawPick('fire', ON_FIRE);
+  else if (questionsToday >= 10) nudge = drawPick('pace', NICE_PACE);
   else nudge = drawPick(`nudge-${slot.from}`, slot.nudges);
   const title = drawPick(`title-${slot.from}`, slot.titles);
   return { title, emoji: slot.emoji, nudge };
