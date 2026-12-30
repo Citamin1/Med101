@@ -13,7 +13,7 @@ import {
 import { doc, getDoc, getDocFromServer, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { startTimeTracking } from './timeTracking';
-import { claimUsername, importGooglePhoto } from './profile';
+import { claimUsername, hasEmoji, importGooglePhoto } from './profile';
 import { getDeviceId } from './deviceId';
 import { takeHandoffFromUrl } from './authHandoff';
 
@@ -24,6 +24,7 @@ let handoffStarted = false;
 import { completeMfaChallenge, isMfaRequiredError, resolverFromError } from './mfa';
 import MfaPrompt from '../components/MfaPrompt';
 import DisabledNotice from '../components/DisabledNotice';
+import EmojiNameGate from '../components/EmojiNameGate';
 
 // Must exactly match the emails your Firestore isAdmin() security rule checks.
 const ADMIN_EMAILS = ['admin.med101@gmail.com', 'admin1.med101@gmail.com', 'admin2.med101@gmail.com', 'admin3.med101@gmail.com'];
@@ -973,6 +974,10 @@ export function AuthProvider({ children }) {
       {children}
       {disabledNotice && (
         <DisabledNotice {...disabledNotice} onClose={() => setDisabledNotice(null)} />
+      )}
+      {user && profile && !isAdminEmail(user.email) && !needsGoogleProfileSetup && !profile.disabled && !profile.nameLocked
+        && (hasEmoji(profile.username) || hasEmoji(profile.displayName || user.displayName)) && (
+        <EmojiNameGate user={user} name={profile.displayName || user.displayName || ''} username={profile.username || ''} onLogOut={logOut} />
       )}
       {mfaChallenge && (
         <MfaPrompt onSubmit={submitMfaCode} onCancel={() => setMfaChallenge(null)} />

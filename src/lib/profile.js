@@ -161,6 +161,8 @@ export async function checkUsernameAvailable(rawName) {
 // Emoji, flags and keycaps.
 const EMOJI = /[\p{Extended_Pictographic}\p{Regional_Indicator}\u20E3]/u;
 
+export const hasEmoji = (text) => EMOJI.test(String(text || ''));
+
 // Format-only check, no network call - safe to use before the user is
 // signed in (e.g. signup step 1), since Firestore rules require auth
 // for reads on `usernames`. Real uniqueness is still only settled by
@@ -189,6 +191,12 @@ export async function updateDisplayName(user, newName) {
   if (EMOJI.test(trimmed)) throw new Error('Names can\u2019t contain emoji.');
   await updateProfile(user, { displayName: trimmed });
   await setDoc(doc(db, 'users', user.uid), { displayName: trimmed }, { merge: true });
+
+  // Keep the leaderboard copy in sync, without creating an entry.
+  const lbRef = doc(db, 'leaderboard', user.uid);
+  if ((await getDoc(lbRef)).exists()) {
+    await setDoc(lbRef, { displayName: trimmed }, { merge: true });
+  }
 }
 
 export async function fetchMyUsername(uid) {
