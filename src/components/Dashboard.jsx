@@ -26,10 +26,11 @@ function kyrgyzstanNow() {
   return new Date(utcMs + 6 * 60 * 60 * 1000);
 }
 
-// One time-of-day slot each: 7 playful headings, an emoji, and 8 short
-// nudges. Both are picked by day-of-year so they stay put all day (no
-// flicker on re-render) but change daily. 7 and 8 share no factor, so a
-// given heading+nudge pair only repeats every 56 days.
+// One time-of-day slot each: headings, an emoji and short nudges. Both
+// are picked at random on each app open, and stay put while the app is
+// open (no flicker on re-render).
+const PICK_TITLE = Math.floor(Math.random() * 1e6);
+const PICK_NUDGE = Math.floor(Math.random() * 1e6);
 const SLOTS = [
   {
     from: 0, to: 5, emoji: '🦉',
@@ -41,6 +42,8 @@ const SLOTS = [
       "Quiet hours",
       "Deep-night focus",
       "Nocturnal grind",
+      "Moonlight medic",
+      "Owl rounds",
     ],
     nudges: [
       "Late-night grind? A short quiz, then get some sleep.",
@@ -51,6 +54,14 @@ const SLOTS = [
       "Tired eyes miss details - keep it light and short tonight.",
       "Skim your flagged questions, then call it a night.",
       "Study smart, sleep smarter - just a few questions.",
+      "Even your neurons deserve a night shift limit.",
+      "One question, one yawn. Make both count.",
+      "The textbook will still be there after you sleep.",
+      "A tired brain reads 'except' as 'is'. Go gently.",
+      "Finish this round, then let your hippocampus do its job.",
+      "Night owls pass too, if they remember to sleep.",
+      "Five calm questions, then lights out.",
+      "Your future patients want you well rested.",
     ],
   },
   {
@@ -63,6 +74,8 @@ const SLOTS = [
       "Sunrise session",
       "Early start",
       "Dawn patrol",
+      "Morning rounds",
+      "Sunrise scholar",
     ],
     nudges: [
       "Early-bird practice: 10 questions before the day begins?",
@@ -73,6 +86,14 @@ const SLOTS = [
       "A short round now sets the tone for the whole day.",
       "Coffee first, then five quick questions?",
       "Revise last night's topic while it is still settling in.",
+      "The hostel is asleep. Your head start is awake.",
+      "Wake your neurons before you wake your roommate.",
+      "One topic before breakfast feels like a superpower.",
+      "Today's first correct answer is waiting for you.",
+      "Small morning rounds grow into big exam marks.",
+      "Stretch, sip some water, then try five questions.",
+      "Early effort is quiet, but it shows on exam day.",
+      "Start now and thank yourself at 8 pm.",
     ],
   },
   {
@@ -85,6 +106,8 @@ const SLOTS = [
       "Brain at full power",
       "Ready, set, study",
       "Big-focus hours",
+      "Rounds begin",
+      "Good morning, doc",
     ],
     nudges: [
       "Fresh mind - a great time to tackle a tough topic.",
@@ -95,6 +118,14 @@ const SLOTS = [
       "Check your Weak Topics - mornings are made for them.",
       "Review yesterday's wrong answers before they fade.",
       "Stack a small win early: one topic, one round.",
+      "Diagnosis: ready to learn. Treatment: one quiz.",
+      "Future doctor, your morning dose of MCQs is here.",
+      "A wrong answer now is a right answer in the exam.",
+      "Read the whole question. Then read it again.",
+      "Ask why the other options are wrong. That is the gold.",
+      "Momentum is easier to keep than to find.",
+      "One honest round shows what to revise today.",
+      "Your brain is warmed up. Put it to work.",
     ],
   },
   {
@@ -107,6 +138,8 @@ const SLOTS = [
       "Break-time brain boost",
       "Halfway there",
       "Lunchtime learning",
+      "Snack and revise",
+      "Midday rounds",
     ],
     nudges: [
       "Lunch break? A 10-question round fits right in.",
@@ -117,6 +150,14 @@ const SLOTS = [
       "Halfway through the day - one quick round to keep your streak alive.",
       "Try a random 25 - light, quick and good for recall.",
       "Use the break to revisit a topic that felt shaky this morning.",
+      "Food for you, questions for your brain.",
+      "A quick round goes well with your lunch.",
+      "No need to study a chapter. Just answer five.",
+      "Chew slowly, think quickly.",
+      "Test a friend between bites.",
+      "Short breaks, small quizzes, solid memory.",
+      "Refill your water bottle and your recall.",
+      "Ten questions fit before the next class.",
     ],
   },
   {
@@ -129,6 +170,8 @@ const SLOTS = [
       "Focus mode on",
       "Finish strong",
       "Afternoon grind",
+      "Keep the pulse up",
+      "Afternoon rounds",
     ],
     nudges: [
       "Afternoon slump? A short quiz wakes the brain up.",
@@ -139,6 +182,14 @@ const SLOTS = [
       "Beat the slump with something active - a quick quiz works.",
       "Challenge a friend to a round - it's more fun together.",
       "Open your Weak Topics and pick just one to fix.",
+      "Sleepy after lunch? Let a question wake you.",
+      "Consistency beats one heroic night of cramming.",
+      "Every mistake here is one less on exam day.",
+      "If it feels hard, that is your brain growing.",
+      "Try explaining one answer aloud, like a viva.",
+      "Don't wait to feel ready. Practise until you are.",
+      "One more topic and the evening is yours.",
+      "Progress is quiet. Keep collecting it.",
     ],
   },
   {
@@ -151,6 +202,8 @@ const SLOTS = [
       "Wrap-up time",
       "Quiet evening",
       "Evening focus",
+      "Evening rounds",
+      "Chai and MCQs",
     ],
     nudges: [
       "Evening revision: go over what you learned today.",
@@ -161,6 +214,14 @@ const SLOTS = [
       "Ten good questions now will make tomorrow feel easier.",
       "Go through Review Mistakes while today is fresh.",
       "Evenings are perfect for a full topic run - settle in.",
+      "Chai, calm and a few good questions.",
+      "What did today teach you? Prove it in one round.",
+      "Revisit the question that beat you yesterday.",
+      "You showed up today. Now add ten questions.",
+      "Turn today's confusion into tonight's clarity.",
+      "A little every evening, and exams feel smaller.",
+      "Your streak would love a visit right now.",
+      "Compare with a friend, then learn from each other.",
     ],
   },
   {
@@ -173,6 +234,8 @@ const SLOTS = [
       "Last stretch",
       "Late-evening focus",
       "Calm night study",
+      "Sleepy scholar",
+      "Final rounds",
     ],
     nudges: [
       "A quick revision before bed helps it stick overnight.",
@@ -183,6 +246,14 @@ const SLOTS = [
       "End the day on a win - a quick quiz, then sleep.",
       "Don't cram tonight - a short review beats a long slog.",
       "Tomorrow-you will thank you for a few questions tonight.",
+      "Close the day with something you know a bit better.",
+      "One last question, not one last chapter.",
+      "Good doctors are built one ordinary day at a time.",
+      "You did enough if you learned one new thing.",
+      "Revise gently. Panic never helped a memory.",
+      "Let the last thing you read be worth remembering.",
+      "Proud of today or not, tomorrow is a fresh round.",
+      "Five questions, then goodnight to Med101.",
     ],
   },
 ];
@@ -190,11 +261,10 @@ const SLOTS = [
 function getGreeting(kgNow, questionsToday) {
   const hour = kgNow.getHours();
   const slot = SLOTS.find((x) => hour >= x.from && hour < x.to) || SLOTS[0];
-  const dayOfYear = Math.floor((kgNow - new Date(kgNow.getFullYear(), 0, 0)) / 86400000);
-  let nudge = slot.nudges[dayOfYear % slot.nudges.length];
+  let nudge = slot.nudges[PICK_NUDGE % slot.nudges.length];
   if (questionsToday >= 30) nudge = 'You are on fire today - keep the momentum going! 🔥';
   else if (questionsToday >= 10) nudge = 'Nice pace today - one more round?';
-  const title = slot.titles[(dayOfYear + SLOTS.indexOf(slot)) % slot.titles.length];
+  const title = slot.titles[PICK_TITLE % slot.titles.length];
   return { title, emoji: slot.emoji, nudge };
 }
 
