@@ -1765,3 +1765,9 @@ html[data-vt][data-nav='back']::view-transition-new(root) { animation-name: vt-n
 .grecaptcha-badge { visibility: hidden; }
 .recaptcha-note { margin: 10px auto 0; max-width: 360px; font-size: 11px; line-height: 1.5; opacity: .65; text-align: center; }
 .recaptcha-note a { color: inherit; text-decoration: underline; }
+
+/* "made by CITAMIN" on the loading screen (also in index.html's #initial-loader). */
+.app-loading-credit { position: absolute; z-index: 1; left: 0; right: 0; bottom: calc(34px + env(safe-area-inset-bottom, 0px)); text-align: center; line-height: 1.2; color: var(--text3); transition: opacity .25s ease; }
+.app-loading-credit span { display: block; margin-bottom: 6px; font-size: 12px; }
+.app-loading-credit b { font: 800 20px/1.2 'Syne', system-ui, sans-serif; letter-spacing: 4px; color: var(--heading); }
+.app-loading-screen-flying .app-loading-credit { opacity: 0; }

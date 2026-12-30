@@ -120,6 +120,15 @@ const ScreenFallback = AdminScreenFallback;
 // (topics -> mode -> the first 25 questions). Everything else asks them to sign in first.
 const GUEST_SCREENS = ['dashboard', 'subtopic', 'mode', 'quiz'];
 
+function SplashCredit() {
+  return (
+    <div className="app-loading-credit">
+      <span>made by</span>
+      <b>CITAMIN</b>
+    </div>
+  );
+}
+
 export default function App() {
   const { user, profile, loading, isAdmin, kickedMessage, setKickedMessage, signupNotice, setSignupNotice, showWhatsAppPrompt, setShowWhatsAppPrompt, showOnboardingTour, finishOnboardingTour, needsGoogleProfileSetup } = useAuth();
   // Visitors without an account load the small free-preview files (first 25 questions per
@@ -630,6 +639,7 @@ export default function App() {
           <div className="app-loading-logo">Med101</div>
           <div className="app-loading-tagline">Learn. Practice. Improve.</div>
         </div>
+        <SplashCredit />
         <div className="app-loading-below">
           <div className="app-loading-bar-row">
             <span className="app-loading-play">▶</span>
@@ -655,6 +665,7 @@ export default function App() {
             <div className="app-loading-logo">Med101</div>
             <div className="app-loading-tagline">Learn. Practice. Improve.</div>
           </div>
+          <SplashCredit />
           <div className="app-loading-below">
             <div className="app-loading-bar-row">
               <span className="app-loading-play">▶</span>
@@ -974,6 +985,7 @@ export default function App() {
           <div className="app-loading-logo">Med101</div>
           <div className="app-loading-tagline">Learn. Practice. Improve.</div>
         </div>
+        <SplashCredit />
         <div className="app-loading-below">
           <div className="app-loading-bar-row">
             <span className="app-loading-play">▶</span>

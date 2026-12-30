@@ -184,6 +184,10 @@
       @media (prefers-reduced-motion: reduce) {
         #initial-loader .fill, #initial-loader::before { animation: none; }
       }
+      /* Studio credit, same as .app-loading-credit in tokens.css. */
+      #initial-loader .credit { position: absolute; left: 0; right: 0; bottom: calc(34px + env(safe-area-inset-bottom, 0px)); text-align: center; line-height: 1.2; color: #8791a0; }
+      #initial-loader .credit span { display: block; margin-bottom: 6px; font: 12px/1.2 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+      #initial-loader .credit b { font: 800 20px/1.2 'Syne', system-ui, sans-serif; letter-spacing: 4px; color: #b7d0f0; }
       /* Shown only if the app still hasn't started after a long time. */
       #initial-loader .stuck { display: none; margin-top: 4px; text-align: center; color: #8aa0b8; font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
       #initial-loader .stuck button { margin-top: 12px; padding: 9px 16px; border-radius: 10px; font: inherit; font-size: 13px; cursor: pointer; background: rgba(255,255,255,0.08); color: #dbe6f3; border: 1px solid rgba(255,255,255,0.18); }
@@ -195,6 +199,7 @@
         <div class="logo">Med101</div>
         <div class="tagline">Learn. Practice. Improve.</div>
       </div>
+      <div class="credit"><span>made by</span><b>CITAMIN</b></div>
       <div class="below">
         <div class="bar-row">
           <span class="play">▶</span>
