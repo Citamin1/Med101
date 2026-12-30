@@ -37,7 +37,8 @@ from firebase_admin import credentials, auth as fb_auth, firestore
 ALLOWED_ORIGINS = {'https://med101.space', 'https://www.med101.space', 'https://auth.med101.space'}
 
 FROM_EMAIL = os.environ.get('FROM_EMAIL', 'Med101 <welcome@med101.space>')
-WHATSAPP_GROUP_URL = 'https://chat.whatsapp.com/Kn2NDwg7Wij5VQbs35hYMx?s=cl&p=a&mlu=4&ilr=4'
+# On our own domain so it matches the sender; vercel.json redirects it to the group.
+WHATSAPP_GROUP_URL = 'https://med101.space/join'
 
 # Must exactly match YEAR_SEMESTER_OPTIONS in AuthScreen.jsx/SettingsScreen.jsx.
 YEAR_SEMESTER_LABELS = {
