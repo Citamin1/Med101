@@ -2,8 +2,8 @@ import { LegalPageFrame, Block } from './LegalKit';
 
 // Public, no-auth route (see main.jsx) - needs to be reachable
 // without signing in.
-// "Made by" credit: deliberately has no photo, real name or social handle.
-function MadeBy() {
+// Credits: deliberately no photo, real name or social handle.
+function Credit({ role, name }) {
   return (
     <div className="lp-person lp-anon">
       <div className="lp-anon-avatar" aria-hidden="true">
@@ -14,8 +14,8 @@ function MadeBy() {
         </svg>
       </div>
       <div>
-        <div className="lp-role">Made by</div>
-        <h3 className="lp-name">Citamin</h3>
+        <div className="lp-role">{role}</div>
+        <h3 className="lp-name">{name}</h3>
       </div>
     </div>
   );
@@ -29,7 +29,8 @@ export default function AboutUs() {
       title="About Us"
       lead="Learn. Practice. Improve."
     >
-      <MadeBy />
+      <Credit role="Made by" name="Citamin" />
+      <Credit role="Assistant" name="O.B.G" />
 
       <Block title="Our Journey">
         <p className="lp-quote">
