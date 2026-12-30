@@ -481,6 +481,66 @@ def publish_answer_key(body):
                  'message': 'PDF committed to GitHub. It will appear after Vercel finishes deploying the new commit.'}
 
 
+def manage_answer_keys(body):
+    """List ('answerKeyList') or delete ('answerKeyDelete') published answer keys, read
+    straight from GitHub. Delete removes the manifest entry first, so students never see a
+    link to a missing file, then the PDF itself."""
+    token = os.environ.get('GITHUB_TOKEN')
+    if not token:
+        return 503, {'error': 'GitHub is not configured yet. Add GITHUB_TOKEN in Vercel Environment Variables.'}
+    repo = os.environ.get('GITHUB_REPO', 'Itzzarp16/Med101')
+    branch = os.environ.get('GITHUB_BRANCH', 'react-rebuild')
+    root = f'https://api.github.com/repos/{repo}/contents/'
+    headers = {'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json',
+               'X-GitHub-Api-Version': '2022-11-28'}
+    try:
+        resp = requests.get(root + ANSWER_KEY_MANIFEST, headers=headers, params={'ref': branch}, timeout=25)
+        resp.raise_for_status()
+        old = resp.json()
+        manifest = json.loads(base64.b64decode(old.get('content') or '').decode('utf-8'))
+        pdfs = [p for p in manifest.get('pdfs', []) if isinstance(p, dict)]
+        if body.get('uploadType') == 'answerKeyList':
+            return 200, {'pdfs': pdfs}
+
+        semester_id, filename = body.get('semesterId'), str(body.get('filename') or '')
+        kept = [p for p in pdfs if not (p.get('semesterId') == semester_id and p.get('filename') == filename)]
+        if (semester_id not in ANSWER_KEY_SEMESTERS or not re.fullmatch(r'[a-z0-9-]+\.pdf', filename)
+                or len(kept) == len(pdfs)):
+            return 404, {'error': 'That answer key was not found - it may already be deleted.', 'pdfs': pdfs}
+
+        manifest['pdfs'] = kept
+        content = (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+        requests.put(root + ANSWER_KEY_MANIFEST, headers=headers, timeout=45, json={
+            'message': f'Remove answer key: {filename} ({semester_id})',
+            'content': base64.b64encode(content).decode('ascii'), 'sha': old['sha'], 'branch': branch,
+        }).raise_for_status()
+
+        path = f'public/answer-keys/{ANSWER_KEY_SEMESTERS[semester_id]}/{filename}'
+        try:
+            pdf = requests.get(root + path, headers=headers, params={'ref': branch}, timeout=25)
+            if pdf.status_code != 404:
+                pdf.raise_for_status()
+                requests.delete(root + path, headers=headers, timeout=45, json={
+                    'message': f'Delete answer key file: {filename} ({semester_id})',
+                    'sha': pdf.json()['sha'], 'branch': branch,
+                }).raise_for_status()
+        except Exception as exc:
+            return 200, {'success': True, 'pdfs': kept,
+                         'message': f'Removed from the student list, but the file {path} could not be deleted: {str(exc)[:150]}'}
+    except requests.HTTPError as exc:
+        detail = ''
+        try:
+            detail = exc.response.text[:220]
+        except Exception:
+            pass
+        return 502, {'error': 'GitHub rejected the change. ' + detail}
+    except Exception as exc:
+        return 502, {'error': 'Could not update the answer keys: ' + str(exc)[:220]}
+
+    return 200, {'success': True, 'pdfs': kept,
+                 'message': 'Deleted. It disappears for students once Vercel finishes redeploying (about a minute).'}
+
+
 PDF_LINKS_FILE = 'public/medpdf/pdfs/links.json'
 PDF_LINK_YEARS = ('1st Year', '2nd Year', '3rd Year', '4th Year')
 
@@ -660,6 +720,10 @@ class handler(BaseHTTPRequestHandler):
 
         if body.get('uploadType') == 'answerKey':
             status, result = publish_answer_key(body)
+            return self._send(status, result)
+
+        if body.get('uploadType') in ('answerKeyList', 'answerKeyDelete'):
+            status, result = manage_answer_keys(body)
             return self._send(status, result)
 
         if body.get('uploadType') == 'pdfLink':

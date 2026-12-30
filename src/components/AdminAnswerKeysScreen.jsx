@@ -213,6 +213,69 @@ export default function AdminAnswerKeysScreen({ semesters = [], semesterMainSubj
           </div>
         </div>}
       </form>
+      <ManageAnswerKeys semesterLabels={semesterOptions} refreshKey={success?.path} />
+    </div>
+  );
+}
+
+// Published keys, read from GitHub so the list is current even before a redeploy.
+function ManageAnswerKeys({ semesterLabels, refreshKey }) {
+  const [pdfs, setPdfs] = useState(null);
+  const [busyId, setBusyId] = useState('');
+  const [msg, setMsg] = useState(null); // { type: 'success' | 'error', text }
+
+  async function call(payload) {
+    const user = auth.currentUser;
+    if (!user) throw new Error('Please sign in to the admin portal again.');
+    const response = await fetch('/api/upload-questions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (data.pdfs) setPdfs(data.pdfs);
+    if (!response.ok) throw new Error(data.error || 'Request failed.');
+    return data;
+  }
+
+  useEffect(() => {
+    call({ uploadType: 'answerKeyList' }).catch((e) => setMsg({ type: 'error', text: e.message }));
+  }, [refreshKey]);
+
+  async function remove(item) {
+    const label = semesterLabels.find((s) => s.id === item.semesterId)?.label || item.semesterId;
+    if (!window.confirm(`Delete the ${item.subject} answer key (${label})? Students will no longer see it.`)) return;
+    setBusyId(item.path);
+    setMsg(null);
+    try {
+      const data = await call({ uploadType: 'answerKeyDelete', semesterId: item.semesterId, filename: item.filename });
+      setMsg({ type: 'success', text: data.message });
+    } catch (e) {
+      setMsg({ type: 'error', text: e.message });
+    } finally {
+      setBusyId('');
+    }
+  }
+
+  return (
+    <div className="glass std-card" style={{ marginTop: 16 }}>
+      <label className="auth-label">Published answer keys</label>
+      {pdfs === null && !msg && <div>Loading…</div>}
+      {pdfs?.length === 0 && <div>No answer keys published.</div>}
+      {pdfs?.map((item) => (
+        <div key={item.path} style={{ display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between', padding: '8px 0' }}>
+          <span>
+            {item.subject}
+            <span style={{ display: 'block', fontSize: 12, color: 'var(--text3)' }}>
+              {semesterLabels.find((s) => s.id === item.semesterId)?.label || item.semesterId}
+            </span>
+          </span>
+          <button type="button" className="btn-ghost" disabled={!!busyId} onClick={() => remove(item)}>
+            {busyId === item.path ? 'Deleting…' : '🗑 Delete'}
+          </button>
+        </div>
+      ))}
+      {msg && <div className={`auth-msg ${msg.type}`} role="status" style={{ display: 'block', marginTop: 8 }}>{msg.text}</div>}
     </div>
   );
 }
