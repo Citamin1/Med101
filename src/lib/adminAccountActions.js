@@ -18,8 +18,13 @@ async function deleteCollection(uid, name) {
 // to true, that student is signed out immediately (same mechanism as
 // the existing single-device kick) and can't sign back in until an
 // admin clears the flag. Their data is untouched either way.
-export async function setAccountDisabled(uid, disabled) {
-  await setDoc(doc(db, 'users', uid), { disabled, disabledAt: disabled ? serverTimestamp() : null }, { merge: true });
+export async function setAccountDisabled(uid, disabled, reason = '') {
+  // The reason is shown to the student the next time they open the account.
+  await setDoc(doc(db, 'users', uid), {
+    disabled,
+    disabledReason: disabled ? reason.trim() : null,
+    disabledAt: disabled ? serverTimestamp() : null,
+  }, { merge: true });
 }
 
 // Permanently wipes a student's data and blocks the account from ever

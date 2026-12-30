@@ -1,0 +1,10 @@
+.dn-wrap { position: fixed; inset: 0; z-index: 10000; display: flex; overflow-y: auto; padding: 20px; background: rgba(4, 6, 18, .92); }
+.dn-card { margin: auto; width: 100%; max-width: 380px; text-align: center; padding: 28px 22px; border-radius: 20px; background: #0d1124; border: 1px solid rgba(255,255,255,.1); color: #eef2ff; }
+.dn-icon { font-size: 40px; }
+.dn-card h2 { margin: 8px 0 4px; color: #eef2ff; }
+.dn-email, .dn-addr { font-size: 13px; opacity: .7; word-break: break-all; }
+.dn-reason { margin: 18px 0; padding: 14px; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 12px; background: rgba(255,90,110,.1); border: 1px solid rgba(255,90,110,.35); }
+.dn-reason span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; opacity: .7; margin-bottom: 4px; }
+.dn-help { font-size: 14px; opacity: .85; margin-bottom: 14px; }
+.dn-btn { display: block; width: 100%; box-sizing: border-box; margin-top: 10px; text-align: center; text-decoration: none; }
+.dn-card .btn-ghost { color: #eef2ff; }

@@ -59,6 +59,8 @@ export default function AdminUserDetailScreen({ onBack, initialUid , hideBack = 
   const [result, setResult] = useState(null);
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState(null);
+  const [reasonFor, setReasonFor] = useState(null); // uid whose disable form is open
+  const [reason, setReason] = useState('');
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [exportBusy, setExportBusy] = useState(false);
   const [exportError, setExportError] = useState(null);
@@ -182,14 +184,25 @@ export default function AdminUserDetailScreen({ onBack, initialUid , hideBack = 
     if (!result) return;
     playTapSound();
     setActionError(null);
+    const next = !result.disabled;
+    // Disabling takes two taps: the first opens the reason box.
+    if (next && reasonFor !== result.uid) {
+      setReasonFor(result.uid);
+      setReason('');
+      return;
+    }
+    if (next && !reason.trim()) {
+      setActionError('Write a reason. The student will see it.');
+      return;
+    }
     setActionBusy(true);
     try {
-      const next = !result.disabled;
-      await setAccountDisabled(result.uid, next);
-      setResult((r) => ({ ...r, disabled: next }));
+      await setAccountDisabled(result.uid, next, reason);
+      setReasonFor(null);
+      setResult((r) => ({ ...r, disabled: next, disabledReason: next ? reason.trim() : null }));
       // Keep the all-users list in sync so it doesn't show stale status
       // if the admin goes back to it.
-      setAllUsers((list) => list && list.map((u) => (u.uid === result.uid ? { ...u, disabled: next } : u)));
+      setAllUsers((list) => list && list.map((u) => (u.uid === result.uid ? { ...u, disabled: next, disabledReason: next ? reason.trim() : null } : u)));
     } catch (e) {
       setActionError(e.message || String(e));
     } finally {
@@ -618,11 +631,26 @@ export default function AdminUserDetailScreen({ onBack, initialUid , hideBack = 
           <div className="aud-card stagger-in" style={{ '--stagger-i': 5 }}>
             <div className="aud-section-title danger" style={{ marginBottom: 4 }}>Danger zone</div>
             {actionError && <div className="auth-msg error" style={{ display: 'block' }}>{actionError}</div>}
+            {!result.disabled && reasonFor === result.uid && (
+              <div style={{ marginBottom: 12 }}>
+                <button type="button" className="aud-btn" style={{ marginBottom: 8 }}
+                  onClick={() => setReason('This account was created with a fake or invalid email address. Contact support with your real email to get it restored.')}>
+                  Use "fake email" reason
+                </button>
+                <textarea className="auth-input" rows={3} maxLength={500} value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder="Reason the student will see" aria-label="Reason for disabling" />
+                <button type="button" className="aud-btn" onClick={() => setReasonFor(null)}>Cancel</button>
+              </div>
+            )}
+            {result.disabled && result.disabledReason && (
+              <p style={{ margin: '0 0 12px' }}>Reason shown to them: {result.disabledReason}</p>
+            )}
             <div className="aud-actions">
               <button className="aud-action warn" onClick={handleToggleDisabled} disabled={actionBusy}>
                 <span className="aud-action-icon" aria-hidden="true">{result.disabled ? '✅' : '🚫'}</span>
                 <span className="aud-action-body">
-                  <div className="aud-action-title">{actionBusy ? '…' : result.disabled ? 'Enable account' : 'Disable account'}</div>
+                  <div className="aud-action-title">{actionBusy ? '…' : result.disabled ? 'Enable account' : reasonFor === result.uid ? 'Confirm disable' : 'Disable account'}</div>
                   <div className="aud-action-sub">{result.disabled ? 'Let them sign in again' : 'Blocks sign-in; data is kept'}</div>
                 </span>
               </button>

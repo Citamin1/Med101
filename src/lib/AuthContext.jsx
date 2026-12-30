@@ -23,6 +23,7 @@ const HANDOFF = takeHandoffFromUrl();
 let handoffStarted = false;
 import { completeMfaChallenge, isMfaRequiredError, resolverFromError } from './mfa';
 import MfaPrompt from '../components/MfaPrompt';
+import DisabledNotice from '../components/DisabledNotice';
 
 // Must exactly match the emails your Firestore isAdmin() security rule checks.
 const ADMIN_EMAILS = ['admin.med101@gmail.com', 'admin1.med101@gmail.com', 'admin2.med101@gmail.com', 'admin3.med101@gmail.com'];
@@ -140,6 +141,8 @@ export function AuthProvider({ children }) {
   const [secondFactor, setSecondFactor] = useState({ uid: null, ok: false });
 
   const [profile, setProfile] = useState(null);
+  // Set when a disabled student opens their account: the reason screen stays up after sign-out.
+  const [disabledNotice, setDisabledNotice] = useState(null);
   const [authLoading, setLoading] = useState(true);
   // Stay on the loading screen while the hand-off pass is being exchanged, so the
   // student never sees a flash of the signed-out dashboard.
@@ -289,6 +292,15 @@ export function AuthProvider({ children }) {
     freshEmailRef.current = false;
 
     if (!ADMIN_EMAILS.includes(u.email)) {
+      // Checked before the device lock, so a disabled student always gets the reason
+      // rather than a "signed in on another device" message.
+      const own = await getDoc(doc(db, 'users', u.uid)).catch(() => null);
+      if (own?.exists() && own.data().disabled) {
+        setDisabledNotice({ email: u.email, reason: own.data().disabledReason || '' });
+        await signOut(auth);
+        return false;
+      }
+
       if (deviceClaimPendingRef.current === u.uid) {
         deviceClaimPendingRef.current = null;
       } else if (freshGoogle || freshEmail) {
@@ -318,9 +330,7 @@ export function AuthProvider({ children }) {
           setProfile(data);
 
           if (data.disabled) {
-            setKickedMessage(
-              'This account has been disabled. Contact an admin if you think this is a mistake.'
-            );
+            setDisabledNotice({ email: u.email, reason: data.disabledReason || '' });
 
             signOut(auth);
             return;
@@ -643,11 +653,10 @@ export function AuthProvider({ children }) {
         snap.exists() &&
         snap.data().disabled
       ) {
+        setDisabledNotice({ email: cred.user.email, reason: snap.data().disabledReason || '' });
         await signOut(auth);
 
-        throw new Error(
-          'This account has been disabled. Contact an admin if you think this is a mistake.'
-        );
+        throw new Error('This account has been disabled.');
       }
 
       setShowWhatsAppPrompt(true);
@@ -962,6 +971,9 @@ export function AuthProvider({ children }) {
       }}
     >
       {children}
+      {disabledNotice && (
+        <DisabledNotice {...disabledNotice} onClose={() => setDisabledNotice(null)} />
+      )}
       {mfaChallenge && (
         <MfaPrompt onSubmit={submitMfaCode} onCancel={() => setMfaChallenge(null)} />
       )}

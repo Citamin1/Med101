@@ -33,7 +33,7 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow create: if request.auth != null && request.auth.uid == uid;
       allow update: if request.auth != null && request.auth.uid == uid
-                    && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['disabled']);
+                    && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['disabled', 'disabledReason', 'disabledAt']);
       allow read, write: if isAdmin();
     }
 
