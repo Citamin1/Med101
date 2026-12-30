@@ -34,7 +34,16 @@ import requests
 import firebase_admin
 from firebase_admin import credentials, auth as fb_auth, firestore
 
-ALLOWED_ORIGINS = {'https://med101.space', 'https://www.med101.space', 'https://auth.med101.space'}
+ALLOWED_ORIGINS = {'https://med101.space', 'https://www.med101.space', 'https://auth.med101.space',
+                   'https://admin.med101.space'}
+
+# Who may resend to a student. Keep in sync with api/admin/delete-account.py.
+ADMIN_EMAILS = {
+    'admin.med101@gmail.com',
+    'admin1.med101@gmail.com',
+    'admin2.med101@gmail.com',
+    'admin3.med101@gmail.com',
+}
 
 FROM_EMAIL = os.environ.get('FROM_EMAIL', 'Med101 <welcome@med101.space>')
 # On our own domain so it matches the sender; vercel.json redirects it to the group.
@@ -129,8 +138,29 @@ class handler(BaseHTTPRequestHandler):
         uid = decoded['uid']
         email = decoded.get('email')
         name = decoded.get('name')
+
+        # Admin resend: a {"uid": ...} body picks a student. The address still
+        # comes from Firebase Auth, never from the request.
+        try:
+            length = int(self.headers.get('Content-Length') or 0)
+            body = json.loads(self.rfile.read(length) or b'{}') if length else {}
+            target = body.get('uid')
+        except (ValueError, AttributeError):
+            return self._send(400, {'error': 'Invalid request body.'})
+
+        resend = bool(target)
+        if resend:
+            second = (decoded.get('firebase') or {}).get('sign_in_second_factor')
+            if email not in ADMIN_EMAILS or second != 'totp':
+                return self._send(403, {'error': 'Admin sign-in with two-step login required.'})
+            try:
+                student = fb_auth.get_user(str(target))
+            except Exception as e:
+                return self._send(404, {'error': f'Student not found: {e}'})
+            uid, email, name = student.uid, student.email, student.display_name
+
         if not email:
-            return self._send(400, {'error': 'Token has no email.'})
+            return self._send(400, {'error': 'This account has no email.'})
 
         db = firestore.client()
         user_ref = db.collection('users').document(uid)
@@ -138,12 +168,13 @@ class handler(BaseHTTPRequestHandler):
         try:
             existing = user_ref.get()
             existing_data = existing.to_dict() if existing.exists else {}
-            if existing_data.get('welcomeEmailSent'):
+            if existing_data.get('welcomeEmailSent') and not resend:
                 return self._send(200, {'sent': False, 'reason': 'already sent'})
         except Exception as e:
             return self._send(500, {'error': f'Could not check send status: {e}'})
 
         year_semester = existing_data.get('enrolledYearSemester')
+        name = name or existing_data.get('name')
 
         resend_key = os.environ.get('RESEND_API_KEY')
         if not resend_key:
@@ -172,4 +203,4 @@ class handler(BaseHTTPRequestHandler):
         except Exception:
             pass  # email already sent successfully; don't fail the request over the flag write
 
-        return self._send(200, {'sent': True})
+        return self._send(200, {'sent': True, 'to': email})

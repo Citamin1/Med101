@@ -5,7 +5,7 @@ import { useAuth } from '../lib/AuthContext';
 import { lookupUsername } from '../lib/invites';
 import { playTapSound } from '../lib/sounds';
 import { formatDuration } from '../lib/timeTracking';
-import { setAccountDisabled, deleteAccount } from '../lib/adminAccountActions';
+import { setAccountDisabled, deleteAccount, resendWelcomeEmail } from '../lib/adminAccountActions';
 import { buildUserDataExportPdf, emailDataExportToUser } from '../lib/dataExport';
 import { subscribeToMyPremiumStatus, grantPremiumDirectly } from '../lib/subscription';
 import './AdminUserDetailScreen.css';
@@ -61,6 +61,7 @@ export default function AdminUserDetailScreen({ onBack, initialUid , hideBack = 
   const [actionError, setActionError] = useState(null);
   const [reasonFor, setReasonFor] = useState(null); // uid whose disable form is open
   const [reason, setReason] = useState('');
+  const [welcome, setWelcome] = useState({}); // { uid, busy, sentTo, error }
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [exportBusy, setExportBusy] = useState(false);
   const [exportError, setExportError] = useState(null);
@@ -177,6 +178,17 @@ export default function AdminUserDetailScreen({ onBack, initialUid , hideBack = 
       setMaxxError(e.message || String(e));
     } finally {
       setMaxxBusy(false);
+    }
+  }
+
+  async function handleResendWelcome() {
+    const uid = result.uid;
+    playTapSound();
+    setWelcome({ uid, busy: true });
+    try {
+      setWelcome({ uid, sentTo: await resendWelcomeEmail(uid, adminUser) });
+    } catch (e) {
+      setWelcome({ uid, error: e.message });
     }
   }
 
@@ -600,7 +612,16 @@ export default function AdminUserDetailScreen({ onBack, initialUid , hideBack = 
             {exportError && <div className="auth-msg error" style={{ display: 'block' }}>{exportError}</div>}
             {emailExportError && <div className="auth-msg error" style={{ display: 'block' }}>{emailExportError}</div>}
             {emailExportSentTo && <div className="auth-msg success" style={{ display: 'block' }}>Sent to {emailExportSentTo}</div>}
+            {welcome.uid === result.uid && welcome.error && <div className="auth-msg error" style={{ display: 'block' }}>{welcome.error}</div>}
+            {welcome.uid === result.uid && welcome.sentTo && <div className="auth-msg success" style={{ display: 'block' }}>Welcome email sent to {welcome.sentTo}</div>}
             <div className="aud-actions">
+              <button className="aud-action" onClick={handleResendWelcome} disabled={welcome.busy}>
+                <span className="aud-action-icon" aria-hidden="true">👋</span>
+                <span className="aud-action-body">
+                  <div className="aud-action-title">{welcome.busy ? 'Sending…' : 'Resend welcome email'}</div>
+                  <div className="aud-action-sub">To {result.email || 'their account email'}</div>
+                </span>
+              </button>
               <button className="aud-action" onClick={handleExportData} disabled={exportBusy}>
                 <span className="aud-action-icon" aria-hidden="true">📥</span>
                 <span className="aud-action-body">

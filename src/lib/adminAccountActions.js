@@ -101,3 +101,16 @@ export async function deleteAccount(uid, adminUser) {
   }
   return softDeleteAccount(uid);
 }
+
+// Admin only (the server checks): sends the welcome email to this student again.
+export async function resendWelcomeEmail(uid, adminUser) {
+  const idToken = await adminUser.getIdToken();
+  const res = await fetch('/api/send-welcome-email', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+    body: JSON.stringify({ uid }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.sent) throw new Error(data.error || `Could not send (${res.status}).`);
+  return data.to;
+}
