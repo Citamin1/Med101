@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import './SubjectCard.css';
+import MiniCalendar from './MiniCalendar';
 import { hapticSync } from '../lib/haptics';
 import CountUp from './CountUp';
 import '../styles/subjectTheme.css';
@@ -210,7 +211,7 @@ export default function SubjectCard({ index, emoji, name, desc, questionCount, t
         {desc && <span className="subj-count">{desc}</span>}
         {exam && (
           <span className={exam.days <= 7 ? 'subj-exam soon' : 'subj-exam'}>
-            📅 Exam {exam.dateText} · {exam.daysText}{exam.note ? ` (${exam.note})` : ''}
+            <MiniCalendar dateText={exam.dateText} />Exam {exam.dateText} · {exam.daysText}{exam.note ? ` (${exam.note})` : ''}
           </span>
         )}
 
