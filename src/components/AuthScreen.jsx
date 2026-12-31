@@ -19,6 +19,7 @@ const YEAR_SEMESTER_OPTIONS = [
 ];
 
 export default function AuthScreen() {
+  const [emailTouched, setEmailTouched] = useState(false); // shows the signup email warning
   const {
     signIn,
     signInWithGoogle,
@@ -280,12 +281,6 @@ export default function AuthScreen() {
       return false;
     }
 
-    const emailError = email.trim() ? signupEmailError(email) : null;
-    if (emailError) {
-      setMsg({ text: emailError, type: 'error' });
-      return false;
-    }
-
     return true;
   }
 
@@ -347,6 +342,13 @@ export default function AuthScreen() {
         text: 'Password must be at least 6 characters.',
         type: 'error',
       });
+      return;
+    }
+
+    const emailError = mode === 'signup' ? signupEmailError(email) : null;
+    if (emailError) {
+      setEmailTouched(true);
+      setMsg({ text: emailError, type: 'error' });
       return;
     }
 
@@ -911,11 +913,17 @@ export default function AuthScreen() {
                   className="auth-input"
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => { setEmail(e.target.value); setEmailTouched(false); }}
+                  onBlur={() => setEmailTouched(true)}
                   placeholder="yourname@email.com"
                   autoComplete="email"
                   autoFocus={showingSignupStep2}
                 />
+                {mode === 'signup' && emailTouched && email.trim() && signupEmailError(email) && (
+                  <div role="alert" style={{ marginTop: 6, fontSize: 12.5, color: 'var(--red)' }}>
+                    ⚠️ {signupEmailError(email)}
+                  </div>
+                )}
               </div>
 
               <div>
