@@ -124,6 +124,13 @@ export default function TopBar({ onHome, onLeaderboard, onSettings, onFriends, o
       setArrived(false);
     }, 300);
   }
+  // Desktop: Esc closes the drawer.
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') closeMenu(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
   // Waiting challenge invites + incoming friend requests -> red dot on the
   // hamburger + a count on the Friends & Challenges row, so nothing is missed.
   const [challengeCount, setChallengeCount] = useState(0);
