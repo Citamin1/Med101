@@ -7,6 +7,7 @@ import { useAuth } from '../lib/AuthContext';
 import { usernameFormatError, checkUsernameAvailable, normalize, uploadProfilePhoto } from '../lib/profile';
 import LegalFooter from './LegalFooter';
 import { signupEmailError } from '../lib/emailCheck';
+import { useSignupExamples } from '../lib/signupExamples';
 import './AuthScreen.css';
 
 const YEAR_SEMESTER_OPTIONS = [
@@ -19,6 +20,7 @@ const YEAR_SEMESTER_OPTIONS = [
 ];
 
 export default function AuthScreen() {
+  const examples = useSignupExamples();
   const [emailTouched, setEmailTouched] = useState(false); // shows the signup email warning
   const {
     signIn,
@@ -504,7 +506,7 @@ export default function AuthScreen() {
                   className="auth-input"
                   value={gUsername}
                   onChange={(e) => setGUsername(e.target.value.replace(/^@+/, ''))}
-                  placeholder="@dr_sanjana"
+                  placeholder={examples.username}
                   autoComplete="username"
                   autoFocus
                 />
@@ -733,7 +735,7 @@ export default function AuthScreen() {
                     className="auth-input"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Sanjana"
+                    placeholder={examples.name}
                     autoComplete="name"
                   />
                 </div>
@@ -746,7 +748,7 @@ export default function AuthScreen() {
                     className="auth-input"
                     value={username}
                     onChange={(e) => setUsername(e.target.value.replace(/^@+/, ''))}
-                    placeholder="@dr_sanjana"
+                    placeholder={examples.username}
                     autoComplete="username"
                   />
 
@@ -915,7 +917,7 @@ export default function AuthScreen() {
                   value={email}
                   onChange={(e) => { setEmail(e.target.value); setEmailTouched(false); }}
                   onBlur={() => setEmailTouched(true)}
-                  placeholder="e.g. sanjana@gmail.com"
+                  placeholder={examples.email}
                   autoComplete="email"
                   autoFocus={showingSignupStep2}
                 />

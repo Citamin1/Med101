@@ -7,6 +7,7 @@ import { playTapSound } from '../lib/sounds';
 import LiquidSwitch from './LiquidSwitch';
 import AdminSponsorCard from './AdminSponsorCard';
 import AdminDonationCard from './AdminDonationCard';
+import AdminSignupExamplesCard from './AdminSignupExamplesCard';
 
 // Styled with the shared std-screen/glass/auth-input classes.
 // semesters/semesterMainSubjects (same shape useSemesterData() returns)
@@ -190,6 +191,7 @@ export default function AdminNoticeScreen({ onBack, hideBack = false, semesters 
       <PremiumWarningCard />
       <AdminSponsorCard />
       <AdminDonationCard />
+      <AdminSignupExamplesCard />
     </div>
   );
 }

@@ -333,6 +333,12 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Example text in the signup boxes: shown before anyone is signed in.
+    match /config/signupExamples {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Maintenance switch: readable by anyone, including signed-out visitors,
     // so the maintenance page can hold everyone. Only admins can change it.
     match /config/maintenance {
