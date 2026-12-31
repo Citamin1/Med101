@@ -2,8 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { questionKeyFor } from '../lib/reviewQueue';
 import SubjectCard from './SubjectCard';
 import HomeNoticeBanner from './HomeNoticeBanner';
-import SponsorBanner from './SponsorBanner';
-import DonationBanner from './DonationBanner';
 import ExamCountdown from './ExamCountdown';
 import { useExams } from '../lib/examSchedule';
 import { examStatus } from '../lib/examDates';
@@ -647,8 +645,6 @@ export default function Dashboard({ resumeCard, mainSubjectMeta, subjectGroup, s
     <>
       <div className="screen-subject">
         {onRefresh && <PullToRefresh onRefresh={onRefresh} />}
-        {!guest && <SponsorBanner />}
-        {!guest && <DonationBanner />}
         <div className="dashboard-greeting">
           <Mascot mood="wave" size={68} className="dashboard-mascot" />
           <div className="dashboard-greeting-text">{guest ? `${greeting.title} ${greeting.emoji}` : `${greeting.title}, ${firstName} ${greeting.emoji}`}</div>
