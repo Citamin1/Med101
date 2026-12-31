@@ -503,8 +503,8 @@ export default function AuthScreen() {
                   id="auth-google-username"
                   className="auth-input"
                   value={gUsername}
-                  onChange={(e) => setGUsername(e.target.value)}
-                  placeholder="e.g. dr_alex"
+                  onChange={(e) => setGUsername(e.target.value.replace(/^@+/, ''))}
+                  placeholder="@dr_sanjana"
                   autoComplete="username"
                   autoFocus
                 />
@@ -745,8 +745,8 @@ export default function AuthScreen() {
                     id="auth-signup-username"
                     className="auth-input"
                     value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="e.g. dr_alex"
+                    onChange={(e) => setUsername(e.target.value.replace(/^@+/, ''))}
+                    placeholder="@dr_sanjana"
                     autoComplete="username"
                   />
 
@@ -915,7 +915,7 @@ export default function AuthScreen() {
                   value={email}
                   onChange={(e) => { setEmail(e.target.value); setEmailTouched(false); }}
                   onBlur={() => setEmailTouched(true)}
-                  placeholder="yourname@email.com"
+                  placeholder="e.g. sanjana@gmail.com"
                   autoComplete="email"
                   autoFocus={showingSignupStep2}
                 />
