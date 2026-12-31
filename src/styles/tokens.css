@@ -477,14 +477,17 @@ h1, h2, .display {
   background: none;
 }
 
+/* Hamburger: bare three lines, no box. Bigger icon + tap target. */
 .topbar-icon-btn.home {
-  border: 1px solid rgba(var(--cyan-rgb), 0.25);
-  background: rgba(var(--cyan-rgb), 0.08);
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: none;
   color: var(--cyan);
 }
 .topbar-icon-btn.home:hover {
-  background: rgba(var(--cyan-rgb), 0.2);
-  border-color: rgba(var(--cyan-rgb), 0.6);
+  background: none;
+  color: var(--text, #fff);
 }
 
 .topbar-icon-btn.leaderboard {
