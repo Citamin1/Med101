@@ -652,7 +652,7 @@ export default function QuizScreen({ guest = false, onSignIn, mainSubject, topic
       breakdown[question.s] = entry;
     });
     updateTopicStats(user.uid, mainSubject, breakdown);
-    updateStreakOnActivity(user.uid, answeredCount);
+    updateStreakOnActivity(user.uid, answeredCount, correctCount);
     markQuestionsSeen(user.uid, mainSubject, quizQuestions);
     recordQuestionResults(user.uid, mainSubject, quizQuestions, answers);
     recordBatchStats(user.uid, mainSubject, quizQuestions, answers);

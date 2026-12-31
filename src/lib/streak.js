@@ -1,5 +1,6 @@
 import { doc, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
+import { addRecentQuiz } from './recentPractice';
 
 // "Today" for the whole app (streaks, questions-today, usage insights) is a
 // calendar day in UTC+6 (Kyrgyzstan / Bishkek), not UTC: the day rolls over
@@ -32,7 +33,7 @@ function isYesterday(dateStr, today) {
 // (tracked via questionsTodayDate, same day-boundary as
 // lastActiveDate) and otherwise accumulates answeredCount across
 // every quiz finished that day.
-export async function updateStreakOnActivity(uid, answeredCount = 0) {
+export async function updateStreakOnActivity(uid, answeredCount = 0, correctCount = 0) {
   const today = todayStr();
   const ref = doc(db, 'users', uid);
 
@@ -65,6 +66,7 @@ export async function updateStreakOnActivity(uid, answeredCount = 0) {
         lastActiveAt: serverTimestamp(),
         questionsToday: nextQuestionsToday,
         questionsTodayDate: today,
+        recentQuizzes: addRecentQuiz(data.recentQuizzes, answeredCount, correctCount),
       },
       { merge: true }
     );

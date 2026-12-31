@@ -13,6 +13,7 @@ import PullToRefresh from './PullToRefresh';
 import Mascot from './Mascot';
 import { subjectHueIndex } from '../lib/subjectTheme';
 import { useAuth } from '../lib/AuthContext';
+import { lastHour, practiceTier } from '../lib/recentPractice';
 import { todayStr } from '../lib/streak';
 import './Dashboard.css';
 
@@ -361,27 +362,155 @@ const SLOTS = [
   },
 ];
 
-// Shown instead of the time-of-day nudges once a student has practised a lot today.
-const NICE_PACE = [
-  'Nice pace today - one more round?',
-  'Good going today. Keep it rolling.',
-  'Solid work so far. Fancy another set?',
-  'You are building momentum - add one more topic.',
-  'Great effort today. A short round more?',
-];
-const ON_FIRE = [
-  'You are on fire today - keep the momentum going! 🔥',
-  'What a day! Your practice is really adding up. 🔥',
-  'Unstoppable today. Take a sip of water and carry on. 🔥',
-  'Huge effort today - future you says thanks. 🔥',
-  'Brilliant work. Remember to take a short break too. 🔥',
-];
+// Headings and nudges picked by last-hour accuracy (see practiceTier).
+const TIERS = {
+  'high': {
+    emoji: '🎯',
+    titles: [
+      "Sharp shooter",
+      "On target",
+      "Brilliant run",
+      "Top form",
+      "Superb work",
+      "Nailing it",
+      "Clean sweep",
+      "Star performer",
+    ],
+    nudges: [
+      "Your accuracy this past hour is excellent. Keep it up.",
+      "You clearly know this. Try a tougher topic.",
+      "Great answers. Ready for a timed round?",
+      "Strong recall. Help a friend with this topic.",
+      "That is exam-ready form.",
+      "Right answers, steady mind. Lovely work.",
+      "Level up: pick your weakest subject next.",
+      "Consistency like this wins exams.",
+    ],
+  },
+  'mid': {
+    emoji: '📈',
+    titles: [
+      "Good going",
+      "Getting there",
+      "Nice progress",
+      "Solid effort",
+      "Keep climbing",
+      "Well played",
+      "On the way up",
+      "Building up",
+    ],
+    nudges: [
+      "Good work. Check the ones you missed.",
+      "A few tweaks and you'll be above 80%.",
+      "Read the explanations. Each one is a free mark.",
+      "You're improving. Try one more round.",
+      "Slow down on tricky wording and watch the score rise.",
+      "Half the battle is won. Sharpen the rest.",
+      "Revise this topic once, then retry.",
+      "Steady progress beats a lucky score.",
+    ],
+  },
+  'low': {
+    emoji: '🌱',
+    titles: [
+      "Don't give up",
+      "Every try counts",
+      "Learning mode",
+      "Fresh attempt",
+      "Stay with it",
+      "Chin up",
+      "Still growing",
+      "Keep trying",
+    ],
+    nudges: [
+      "Tough round. Review your mistakes before the next one.",
+      "Wrong answers show you exactly what to study.",
+      "Take one small topic and master it first.",
+      "Slow down and read every option.",
+      "Open Review Mistakes. It helps more than speed.",
+      "Every doctor once got these wrong too.",
+      "Read the notes for ten minutes, then retry.",
+      "A low score today is a study plan, not a verdict.",
+    ],
+  },
+  'marathon-high': {
+    emoji: '🏆',
+    titles: [
+      "Unstoppable",
+      "Marathon champ",
+      "Legendary hour",
+      "Machine mode",
+      "Incredible run",
+      "Record pace",
+      "Powerhouse",
+      "Phenomenal",
+    ],
+    nudges: [
+      "200+ questions with great accuracy. Outstanding!",
+      "Huge hour. Take a short break, you've earned it.",
+      "Amazing focus. Drink some water now.",
+      "That is serious mastery. Rest your eyes a moment.",
+      "Brilliant marathon. Let it sink in with a pause.",
+      "You're flying. A five-minute walk will keep it going.",
+      "Speed and accuracy together. Superb.",
+      "Enormous effort. Stretch before the next set.",
+    ],
+  },
+  'marathon-mid': {
+    emoji: '⚡',
+    titles: [
+      "Big effort",
+      "Full speed",
+      "Busy hour",
+      "Hard at work",
+      "High energy",
+      "Long run",
+      "Going strong",
+      "Fast lane",
+    ],
+    nudges: [
+      "Great effort. Slow down a little and read the explanations.",
+      "So many questions! Now revisit the ones you missed.",
+      "Quality next: aim higher on a smaller set.",
+      "Take a break, then review your mistakes.",
+      "Your stamina is great. Add a bit more care.",
+      "Pause on each wrong answer. That's where marks are.",
+      "Fifty careful questions can beat a hundred quick ones.",
+      "Breathe, sip water, and take the next set slower.",
+    ],
+  },
+  'marathon-low': {
+    emoji: '🐢',
+    titles: [
+      "Slow down, doc",
+      "Easy does it",
+      "Take a breath",
+      "Pause a moment",
+      "Gently now",
+      "Time to review",
+      "Less rush",
+      "Steady on",
+    ],
+    nudges: [
+      "Speed isn't helping yet. Review your mistakes first.",
+      "Try 20 questions slowly and read every explanation.",
+      "Take a short break. A fresh mind answers better.",
+      "Don't just tap through. Think, then choose.",
+      "Pick one topic and read it before the next round.",
+      "Accuracy first. Speed will follow.",
+      "Lots of energy! Now point it at understanding.",
+      "Stop, stretch, and come back to Review Mistakes.",
+    ],
+  },
+};
 
-// One pick per app open, so the text doesn't flicker on re-render.
+// One pick until the app is reopened or another quiz is finished, so the
+// text doesn't flicker on re-render.
 const picks = {};
 
-function drawPick(key, list) {
-  if (picks[key] !== undefined) return list[picks[key]];
+function drawPick(key, list, round) {
+  const id = `${key}:${round}`;
+  if (picks[id] !== undefined) return list[picks[id]];
   let saved = {};
   try {
     saved = JSON.parse(localStorage.getItem(`med101-greet-${key}`)) || {};
@@ -392,19 +521,22 @@ function drawPick(key, list) {
   try {
     localStorage.setItem(`med101-greet-${key}`, JSON.stringify({ left, last: index }));
   } catch { /* ignore */ }
-  picks[key] = index;
+  picks[id] = index;
   return list[index];
 }
 
-function getGreeting(kgNow, questionsToday) {
+function getGreeting(kgNow, recentQuizzes) {
   const hour = kgNow.getHours();
   const slot = SLOTS.find((x) => hour >= x.from && hour < x.to) || SLOTS[0];
-  let nudge;
-  if (questionsToday >= 30) nudge = drawPick('fire', ON_FIRE);
-  else if (questionsToday >= 10) nudge = drawPick('pace', NICE_PACE);
-  else nudge = drawPick(`nudge-${slot.from}`, slot.nudges);
-  const title = drawPick(`title-${slot.from}`, slot.titles);
-  return { title, emoji: slot.emoji, nudge };
+  const practice = lastHour(recentQuizzes);
+  const tier = practiceTier(practice);
+  const set = tier ? TIERS[tier] : slot;
+  const key = tier || slot.from;
+  return {
+    title: drawPick(`title-${key}`, set.titles, practice.latest),
+    emoji: set.emoji,
+    nudge: drawPick(`nudge-${key}`, set.nudges, practice.latest),
+  };
 }
 
 // Matches the old site's #screen-subject layout: centered icon+title+sub
@@ -427,15 +559,12 @@ export default function Dashboard({ resumeCard, mainSubjectMeta, subjectGroup, s
     return () => clearInterval(id);
   }, []);
   const firstName = (profile?.displayName || user?.displayName || user?.email?.split('@')[0] || 'there').split(' ')[0];
-  // questionsToday is only meaningful if it was actually written today -
-  // same stale-until-next-quiz-finishes gap as streak.js's own
-  // questionsTodayDate check, so a fresh calendar day starts back at 0
-  // here rather than showing yesterday's leftover count.
+  // Only meaningful if written today; otherwise the badge starts back at 0.
   const questionsToday = profile?.questionsTodayDate === todayStr() ? (profile?.questionsToday || 0) : 0;
 
   const greeting = guest
     ? { title: 'Welcome to Med101', emoji: '👋', nudge: '' }
-    : getGreeting(kgNow, questionsToday);
+    : getGreeting(kgNow, profile?.recentQuizzes);
 
   const subjectStats = useMemo(() => {
     const topicsBySubject = {};
