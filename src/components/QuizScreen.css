@@ -1217,6 +1217,5 @@ body:has(.leave-overlay, .so-overlay) .quiz-nav { opacity: 0; pointer-events: no
   .quiz-results-card:has(.rs-hero) > .rs-hero { grid-column: 1; grid-row: 1 / -1; align-self: center; margin: 0; border-radius: 22px; }
   .quiz-results-card > .results-review-toggle { align-self: start; }
   .quiz-results-card .results-action-row button { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
-  .results-review-list { max-width: 980px; margin-left: auto; margin-right: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; align-items: start; }
-  .results-review-heading { grid-column: 1 / -1; }
+  .results-review-list { max-width: 980px; margin-left: auto; margin-right: auto; }
 }
