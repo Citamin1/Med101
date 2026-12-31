@@ -37,7 +37,7 @@ function DrawerCloseIcon({ closing }) {
     const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => setShown(true)); });
     return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); };
   }, []);
-  return <HamburgerIcon open={shown && !closing} size={20} />;
+  return <HamburgerIcon open={shown && !closing} size={36} />;
 }
 
 export default function TopBar({ onHome, onLeaderboard, onSettings, onFriends, onNotifications, onProfile, onWeakTopics, onWrongFlagged, onImportantMarked, onHistory, onSearch, onAnswerKey, onPremium, onAdminNotice, onAdminExams, onAdminReports, onAdminBroadcast, onAdminBackup, onAdminSecurity, onAdminCalendar, onAdminUploadQuestions, onAdminUserDetail, onAdminAnalytics, onAdminInsights, onAdminPayments, onAdminSubscribers, onViewUser, screen }) {
