@@ -239,6 +239,7 @@ export default async function handler(req, res) {
     return json(res, 200, { explanation, cached: false });
   } catch (error) {
     console.error('AI explanation error:', error);
-    return json(res, 500, { error: error.message || 'Could not generate an explanation.' });
+    // The full reason (billing, quota, key) stays in the Vercel logs; students get plain words.
+    return json(res, 500, { error: "AI explanations aren't available right now. Please try again later." });
   }
 }
