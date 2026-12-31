@@ -838,6 +838,9 @@ body.light-mode .opt-btn.correct .opt-label {
   -webkit-backdrop-filter: blur(24px) saturate(160%);
 }
 .qchip b { color: var(--text); font-weight: 800; }
+.qchip-jump { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.qchip-input { width: 4ch; padding: 0; border: 0; border-bottom: 1px solid var(--cyan); background: transparent; color: var(--text); font: inherit; font-size: 16px; font-weight: 800; text-align: center; outline: none; }
+.qchip-go { padding: 0 2px 0 6px; border: 0; background: none; color: var(--cyan); font: inherit; font-weight: 800; cursor: pointer; }
 .qchip.ok, .qchip.ok b { color: var(--green); }
 .qchip.acc b { color: var(--violet); }
 .qchip-btn { margin-left: auto; cursor: pointer; color: var(--text); font-weight: 700; -webkit-tap-highlight-color: transparent; }

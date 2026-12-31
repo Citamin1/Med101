@@ -118,6 +118,42 @@ function CountNum({ to, delay = 0 }) {
   return <>{n}</>;
 }
 
+// The "3 /25" chip: tap it, type a question number, and go straight there.
+function JumpChip({ cur, total, onJump }) {
+  const [value, setValue] = useState(null); // null = showing the chip
+  if (value === null) {
+    return (
+      <button type="button" className="qchip qchip-jump" onClick={() => setValue('')} aria-label={`Question ${cur + 1} of ${total}. Tap to jump to a question`}>
+        <b>{cur + 1}</b>/{total} <span aria-hidden="true">✎</span>
+      </button>
+    );
+  }
+  function go(e) {
+    e.preventDefault();
+    const n = Number(value);
+    // Out-of-range numbers go to the nearest end of the quiz.
+    if (n) onJump(Math.min(total, n) - 1);
+    setValue(null);
+  }
+  return (
+    <form className="qchip" onSubmit={go}>
+      <input
+        className="qchip-input"
+        autoFocus
+        inputMode="numeric"
+        enterKeyHint="go"
+        value={value}
+        placeholder={String(cur + 1)}
+        onChange={(e) => setValue(e.target.value.replace(/\D/g, ''))}
+        onBlur={() => setValue(null)}
+        aria-label="Question number"
+      />
+      /{total}
+      <button type="submit" className="qchip-go" onPointerDown={(e) => e.preventDefault()}>Go</button>
+    </form>
+  );
+}
+
 export default function QuizScreen({ guest = false, onSignIn, mainSubject, topic, semesterId, questions, isPremium, autoAdvance, timerSeconds, roomCode, totalTimeLimitMs, mock, resumeAttemptId, onExit, onViewRoomResults, onRestartSame, onRetryWrong }) {
   const { user, profile } = useAuth();
   // Work out once, on mount, whether this is a fresh attempt or a continuation
@@ -1078,7 +1114,7 @@ export default function QuizScreen({ guest = false, onSignIn, mainSubject, topic
 
         {/* Stat chips + question-grid toggle */}
         <div className="qchips">
-          <span className="qchip"><b>{cur + 1}</b>/{total}</span>
+          <JumpChip cur={cur} total={total} onJump={goTo} />
           {mock ? (
             <>
               <span className="qchip"><b>{answeredCount}</b> answered</span>
