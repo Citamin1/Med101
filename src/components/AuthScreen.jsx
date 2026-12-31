@@ -1,3 +1,4 @@
+import { PASSWORD_ERROR, PASSWORD_HINT, isStrongPassword } from '../lib/passwordRule';
 import { useEffect, useRef, useState } from 'react';
 import Mascot from './Mascot';
 import AuthBackdrop from './AuthBackdrop';
@@ -78,7 +79,8 @@ export default function AuthScreen() {
     'auth/too-many-requests': 'Too many failed attempts. Please try again later.',
     'auth/network-request-failed': 'Network error. Check your connection.',
     'auth/invalid-credential': 'Invalid email or password.',
-    'auth/weak-password': 'Password must be at least 6 characters.',
+    'auth/weak-password': PASSWORD_ERROR,
+    'auth/password-does-not-meet-requirements': PASSWORD_ERROR,
   };
 
   function switchMode(newMode) {
@@ -339,9 +341,9 @@ export default function AuthScreen() {
       return;
     }
 
-    if (mode === 'signup' && password.length < 6) {
+    if (mode === 'signup' && !isStrongPassword(password)) {
       setMsg({
-        text: 'Password must be at least 6 characters.',
+        text: PASSWORD_ERROR,
         type: 'error',
       });
       return;
@@ -932,7 +934,7 @@ export default function AuthScreen() {
                 <label className="auth-label" htmlFor="auth-password">
                   {mode === 'signin'
                     ? 'Password'
-                    : <>Create Password <span className="auth-label-hint">(min. 6 characters)</span></>}
+                    : <>Create Password <span className="auth-label-hint">({PASSWORD_HINT})</span></>}
                 </label>
 
                 <div className="auth-input-wrap">

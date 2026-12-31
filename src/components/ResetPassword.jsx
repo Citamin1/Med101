@@ -1,3 +1,4 @@
+import { PASSWORD_ERROR, isStrongPassword } from '../lib/passwordRule';
 import { useEffect, useState } from 'react';
 import { verifyPasswordResetCode, confirmPasswordReset } from 'firebase/auth';
 import { auth } from '../lib/firebase';
@@ -29,7 +30,8 @@ export default function ResetPassword() {
     'auth/invalid-action-code': 'This reset link is invalid or has already been used - request a new one.',
     'auth/user-disabled': 'This account has been disabled.',
     'auth/user-not-found': 'No account matches this reset link.',
-    'auth/weak-password': 'Password must be at least 6 characters.',
+    'auth/weak-password': PASSWORD_ERROR,
+    'auth/password-does-not-meet-requirements': PASSWORD_ERROR,
     'auth/network-request-failed': 'Network error. Check your connection.',
   };
 
@@ -53,8 +55,8 @@ export default function ResetPassword() {
   async function handleSubmit(e) {
     e.preventDefault();
     setMsg(null);
-    if (password.length < 6) {
-      setMsg({ text: 'Password must be at least 6 characters.', type: 'error' });
+    if (!isStrongPassword(password)) {
+      setMsg({ text: PASSWORD_ERROR, type: 'error' });
       return;
     }
     if (password !== confirm) {

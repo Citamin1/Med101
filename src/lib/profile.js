@@ -1,3 +1,4 @@
+import { PASSWORD_ERROR, isStrongPassword } from './passwordRule';
 import {
   EmailAuthProvider, reauthenticateWithCredential, updatePassword, updateProfile,
 } from 'firebase/auth';
@@ -246,7 +247,7 @@ export async function claimUsername(user, rawName) {
 }
 
 export async function changePassword(user, currentPassword, newPassword) {
-  if (newPassword.length < 6) throw new Error('New password must be at least 6 characters.');
+  if (!isStrongPassword(newPassword)) throw new Error(PASSWORD_ERROR);
   const credential = EmailAuthProvider.credential(user.email, currentPassword);
   await reauthenticateWithCredential(user, credential);
   await updatePassword(user, newPassword);
