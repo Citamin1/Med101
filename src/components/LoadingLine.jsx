@@ -5,7 +5,7 @@ import './LoadingLine.css';
 // One funny line at a time, fading to the next every few seconds. The text is
 // aria-hidden so a screen reader hears a single "Loading" instead of a stream
 // of jokes.
-export default function LoadingLine({ className = '', intervalMs = 2800, spinner = true }) {
+export default function LoadingLine({ className = '', intervalMs = 8000, spinner = true }) {
   const [i, setI] = useState(() => randomLineIndex());
   const [fading, setFading] = useState(false);
 
