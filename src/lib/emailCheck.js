@@ -1,12 +1,16 @@
-// Signup-only check for throwaway and mistyped email addresses. Sign-in is
+// Signup-only email check: only well-known providers are accepted. Sign-in is
 // never checked, so existing students are not affected.
-const THROWAWAY = new Set([
-  'mailinator.com', 'guerrillamail.com', 'guerrillamail.info', 'sharklasers.com', '10minutemail.com',
-  '10minutemail.net', 'temp-mail.org', 'temp-mail.io', 'tempmail.com', 'tempmail.net', 'tempmailo.com',
-  'tmpmail.org', 'tmpmail.net', 'yopmail.com', 'trashmail.com', 'throwawaymail.com', 'getnada.com',
-  'maildrop.cc', 'dispostable.com', 'fakeinbox.com', 'fakemail.net', 'mintemail.com', 'mohmal.com',
-  'emailondeck.com', 'moakt.com', 'mailnesia.com', 'spamgourmet.com', 'mytemp.email', 'burnermail.io',
-  'example.com', 'test.com', 'fake.com', 'abc.com',
+const ALLOWED = new Set([
+  // Google and Apple
+  'gmail.com', 'googlemail.com', 'icloud.com', 'me.com', 'mac.com', 'privaterelay.appleid.com',
+  // Microsoft
+  'outlook.com', 'outlook.in', 'hotmail.com', 'hotmail.co.uk', 'live.com', 'live.in', 'msn.com',
+  // Yahoo and AOL
+  'yahoo.com', 'yahoo.in', 'yahoo.co.in', 'yahoo.co.uk', 'ymail.com', 'rocketmail.com', 'aol.com',
+  // Privacy-focused
+  'proton.me', 'protonmail.com', 'pm.me', 'tutanota.com', 'tuta.com', 'zoho.com', 'zohomail.in',
+  // Popular in India, Russia and Central Asia
+  'rediffmail.com', 'mail.ru', 'inbox.ru', 'list.ru', 'bk.ru', 'yandex.ru', 'yandex.com', 'ya.ru',
 ]);
 
 const TYPOS = {
@@ -22,6 +26,6 @@ export function signupEmailError(email) {
   const [name, domain = ''] = String(email).trim().toLowerCase().split('@');
   if (!name || !domain.includes('.')) return 'Enter a valid email address.';
   if (TYPOS[domain]) return `Did you mean ${name}@${TYPOS[domain]}? Please check your email.`;
-  if (THROWAWAY.has(domain)) return 'Temporary or fake emails are not allowed. Use your real email, or Continue with Google.';
+  if (!ALLOWED.has(domain)) return 'Please use Gmail, iCloud, Outlook, Yahoo, Proton or another well-known email, or Continue with Google.';
   return null;
 }
