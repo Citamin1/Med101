@@ -186,10 +186,15 @@ export function AuthProvider({ children }) {
     handoffStarted = true;
     (async () => {
       try {
+        // This is a fresh login, so this browser takes the device lock. Without it, a
+        // student who opened auth.med101.space directly (no device ID passed along)
+        // was signed straight out as "signed in on another device".
+        freshEmailRef.current = true;
         await signInWithCustomToken(auth, HANDOFF.token);
         if (HANDOFF.isNew) setShowOnboardingTour(true);
         else setShowWhatsAppPrompt(true);
       } catch (e) {
+        freshEmailRef.current = false;
         console.warn('Hand-off sign-in failed:', e);
         setKickedMessage('We could not finish signing you in. Please try again.');
       } finally {
