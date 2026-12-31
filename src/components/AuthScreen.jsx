@@ -733,7 +733,7 @@ export default function AuthScreen() {
                     className="auth-input"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Your name"
+                    placeholder="e.g. Sanjana"
                     autoComplete="name"
                   />
                 </div>
