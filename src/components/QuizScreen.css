@@ -1198,3 +1198,25 @@ body:has(.leave-overlay, .so-overlay) .quiz-nav { opacity: 0; pointer-events: no
 .rs-next { margin: 4px 0 14px; text-align: center; }
 .rs-next span { display: block; margin-bottom: 8px; font-size: 12.5px; color: var(--text3); }
 .rs-next .btn-glow { width: 100%; }
+
+/* Result screen on tablets and computers: score on the left, details and actions on
+   the right, so it fills the width instead of one long phone-sized column.
+   Phones keep the single column. */
+@media (min-width: 768px) {
+  .quiz-results-card:has(.rs-hero) {
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    /* the last, flexible row takes any extra height so the right column stays packed */
+    grid-template-rows: repeat(9, auto) 1fr;
+    column-gap: 28px;
+    align-content: start;
+    padding: 28px;
+  }
+  .quiz-results-card:has(.rs-hero) > :not(.results-confetti) { grid-column: 2; min-width: 0; }
+  .quiz-results-card:has(.rs-hero) > .rs-hero { grid-column: 1; grid-row: 1 / -1; align-self: center; margin: 0; border-radius: 22px; }
+  .quiz-results-card > .results-review-toggle { align-self: start; }
+  .quiz-results-card .results-action-row button { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
+  .results-review-list { max-width: 980px; margin-left: auto; margin-right: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; align-items: start; }
+  .results-review-heading { grid-column: 1 / -1; }
+}
