@@ -1219,3 +1219,17 @@ body:has(.leave-overlay, .so-overlay) .quiz-nav { opacity: 0; pointer-events: no
   .quiz-results-card .results-action-row button { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
   .results-review-list { max-width: 980px; margin-left: auto; margin-right: auto; }
 }
+
+/* "Calculating your result" on computers and tablets: scaled up to suit the bigger screen. */
+@media (min-width: 768px) {
+  .rs-intro { min-height: calc(100vh - 130px); gap: 18px; }
+  .rs-intro-orb { width: 180px; height: 180px; margin-bottom: 24px; }
+  .rs-intro-orb b { font-size: 72px; }
+  .rs-intro-orb span { border-width: 5px; }
+  .rs-intro-orb span:nth-child(2) { inset: 18px; }
+  .rs-intro-orb span:nth-child(3) { inset: 36px; }
+  .rs-intro-title { font-size: 2.4rem; }
+  .rs-intro-sub { font-size: 19px; }
+  .rs-intro-bar { width: 380px; height: 9px; margin-top: 16px; }
+  .rs-intro-skip { font-size: 15px; margin-top: 14px; }
+}
