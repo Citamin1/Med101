@@ -182,7 +182,7 @@ export default function LeaderboardScreen({ semesterId, mainSubjectMeta, onBack,
                   return (
                     <div key={r.uid} className={`lb-pod lb-pod-${k + 1}${isMe ? ' lb-pod-me' : ''}`}>
                       <div className="lb-pod-av">
-                        {k === 0 && <span className="lb-crown">👑</span>}
+                        <span className="lb-crown">{['👑', '🥈', '🥉'][k]}</span>
                         <Avatar row={r} />
                       </div>
                       <div className="lb-pod-name">{name(r)}{isMe ? ' (You)' : ''}</div>
