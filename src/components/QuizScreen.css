@@ -1191,3 +1191,7 @@ body:has(.leave-overlay, .so-overlay) .quiz-nav { opacity: 0; pointer-events: no
   width: 100%;
   margin: 0 0 10px;
 }
+
+.rs-next { margin: 4px 0 14px; text-align: center; }
+.rs-next span { display: block; margin-bottom: 8px; font-size: 12.5px; color: var(--text3); }
+.rs-next .btn-glow { width: 100%; }

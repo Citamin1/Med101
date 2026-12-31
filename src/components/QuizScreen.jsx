@@ -755,6 +755,15 @@ export default function QuizScreen({ guest = false, onSignIn, mainSubject, topic
       onRetryWrong?.(wrongQuestions);
     }
 
+    // The one thing to do next: fix mistakes, then finish skipped ones, then move on.
+    const skipped = quizQuestions.filter((_, i) => answers[i] === -1);
+    const plural = (n) => (n === 1 ? '' : 's');
+    const nextStep = wrongQuestions.length
+      ? { label: `Retry the ${wrongQuestions.length} you missed`, hint: 'Fix them while they are fresh.', run: handleRetryWrong }
+      : skipped.length
+        ? { label: `Answer the ${skipped.length} you skipped`, hint: `Finish the question${plural(skipped.length)} you left.`, run: () => { playTapSound(); onRetryWrong?.(skipped); } }
+        : { label: 'Try another quiz', hint: 'Full marks. Ready for a new one?', run: handleNewQuiz };
+
     if (intro) {
       return (
         <div className="quiz-results rs-intro" onClick={() => setIntro(false)} role="status">
@@ -826,6 +835,13 @@ export default function QuizScreen({ guest = false, onSignIn, mainSubject, topic
             </div>
           </div>
 
+          {!roomCode && (
+            <div className="rs-next rs-retry">
+              <span>Next step · {nextStep.hint}</span>
+              <button className="btn-glow" onClick={nextStep.run}>{nextStep.label} →</button>
+            </div>
+          )}
+
           <div className="rs-tiles">
             <div className="rs-tile ok" style={{ '--i': 0 }}><b><CountNum to={correctCount} delay={500} /></b><span>Correct</span></div>
             <div className="rs-tile bad" style={{ '--i': 1 }}><b><CountNum to={incorrectCount} delay={600} /></b><span>Incorrect</span></div>
@@ -871,11 +887,6 @@ export default function QuizScreen({ guest = false, onSignIn, mainSubject, topic
             <button className="btn-glow" onClick={onViewRoomResults}>View Room Results →</button>
           ) : (
             <>
-              {wrongQuestions.length > 0 && (
-                <button className="results-retry-wrong-btn rs-retry" onClick={handleRetryWrong}>
-                  ✕ Retry Wrong Questions ({wrongQuestions.length})
-                </button>
-              )}
               <button
                 className="btn-ghost results-share-btn"
                 disabled={sharing}
