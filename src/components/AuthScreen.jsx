@@ -6,6 +6,7 @@ import { auth } from '../lib/firebase';
 import { useAuth } from '../lib/AuthContext';
 import { usernameFormatError, checkUsernameAvailable, normalize, uploadProfilePhoto } from '../lib/profile';
 import LegalFooter from './LegalFooter';
+import { signupEmailError } from '../lib/emailCheck';
 import './AuthScreen.css';
 
 const YEAR_SEMESTER_OPTIONS = [
@@ -276,6 +277,12 @@ export default function AuthScreen() {
         text: 'Still checking that username - one moment and try again.',
         type: 'error',
       });
+      return false;
+    }
+
+    const emailError = email.trim() ? signupEmailError(email) : null;
+    if (emailError) {
+      setMsg({ text: emailError, type: 'error' });
       return false;
     }
 
@@ -689,12 +696,15 @@ export default function AuthScreen() {
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: 10,
-                  marginBottom: 16,
+                  marginBottom: 6,
                 }}
               >
                 <span style={{ fontSize: 18, fontWeight: 700 }}>G</span>
                 {busy ? 'Connecting to Google…' : 'Continue with Google'}
               </button>
+              <div style={{ textAlign: 'center', marginBottom: 12, fontSize: 12, color: 'var(--text3)' }}>
+                ⚡ Recommended: fastest way, no password needed
+              </div>
 
               <div
                 style={{
