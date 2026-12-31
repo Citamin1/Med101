@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { db } from '../lib/firebase';
@@ -28,16 +28,76 @@ function HamburgerIcon({ open, size = 30 }) {
   );
 }
 
-// Close button icon inside the drawer: mounts as three lines, then morphs
-// into an X a beat later; flips back to three lines while the drawer closes.
-function DrawerCloseIcon({ closing }) {
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
+// The icon that physically travels. On open it starts exactly over the
+// top-bar hamburger, flies to the drawer's close-button spot while morphing
+// into an X, then hands over to the real button there (onArrive). On close
+// it lifts off from the X, flies back to the hamburger and turns back into
+// three lines. Rendered in its own portal above the overlay.
+const TRAVEL_BOX = 44;       // px, same as .menu-close
+const TRAVEL_FROM_SCALE = 30 / 36; // hamburger icon is 30px, the X is 36px
+function MenuTravelIcon({ fromRef, toRef, closing, hidden, onArrive, onClick }) {
+  const [pos, setPos] = useState(null); // {x, y, s}
+  const [open, setOpen] = useState(false);
+  const [animate, setAnimate] = useState(false);
+
+  // Top-left of a 44px box centred on `el`. The drawer header is mid
+  // fade-in (nudged up a few px) when we measure it, so undo that nudge.
+  function spot(el, scale, undoNudge) {
+    const r = el.getBoundingClientRect();
+    let dx = 0; let dy = 0;
+    if (undoNudge) {
+      const t = getComputedStyle(el.parentElement).transform;
+      if (t && t !== 'none') { const m = new DOMMatrix(t); dx = m.m41; dy = m.m42; }
+    }
+    return { x: r.left + r.width / 2 - dx - TRAVEL_BOX / 2, y: r.top + r.height / 2 - dy - TRAVEL_BOX / 2, s: scale };
+  }
+
+  // Opening: park on the hamburger (no transition), then fly to the X.
+  useLayoutEffect(() => {
+    if (!fromRef.current || !toRef.current) { onArrive(); return undefined; }
+    setAnimate(false); setOpen(false);
+    setPos(spot(fromRef.current, TRAVEL_FROM_SCALE, false));
     let r2;
-    const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => setShown(true)); });
-    return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); };
+    const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => {
+      if (!toRef.current) { onArrive(); return; }
+      setAnimate(true); setOpen(true);
+      setPos(spot(toRef.current, 1, true));
+    }); });
+    // Safety net: hand over even if transitionend never fires.
+    const t = setTimeout(onArrive, 600);
+    return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  return <HamburgerIcon open={shown && !closing} size={36} />;
+
+  // Closing: lift off from the X, fly back to the hamburger.
+  useLayoutEffect(() => {
+    if (!closing || !fromRef.current || !toRef.current) return undefined;
+    setAnimate(false); setOpen(true);
+    setPos(spot(toRef.current, 1, false));
+    let r2;
+    const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => {
+      if (!fromRef.current) return;
+      setAnimate(true); setOpen(false);
+      setPos(spot(fromRef.current, TRAVEL_FROM_SCALE, false));
+    }); });
+    return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [closing]);
+
+  if (!pos) return null;
+  return (
+    <button
+      type="button"
+      className={`menu-travel${animate ? ' is-animating' : ''}${closing ? ' is-closing' : ''}`}
+      style={{ transform: `translate(${pos.x}px, ${pos.y}px) scale(${pos.s})`, visibility: hidden ? 'hidden' : 'visible' }}
+      onClick={onClick}
+      onTransitionEnd={(e) => { if (e.propertyName === 'transform' && !closing) onArrive(); }}
+      aria-label="Close menu"
+      tabIndex={-1}
+    >
+      <HamburgerIcon open={open} size={36} />
+    </button>
+  );
 }
 
 export default function TopBar({ onHome, onLeaderboard, onSettings, onFriends, onNotifications, onProfile, onWeakTopics, onWrongFlagged, onImportantMarked, onHistory, onSearch, onAnswerKey, onPremium, onAdminNotice, onAdminExams, onAdminReports, onAdminBroadcast, onAdminBackup, onAdminSecurity, onAdminCalendar, onAdminUploadQuestions, onAdminUserDetail, onAdminAnalytics, onAdminInsights, onAdminPayments, onAdminSubscribers, onViewUser, screen }) {
@@ -48,6 +108,11 @@ export default function TopBar({ onHome, onLeaderboard, onSettings, onFriends, o
   // tokens.css) before the menu is actually unmounted.
   const [menuClosing, setMenuClosing] = useState(false);
   const closeTimer = useRef(null);
+  // Refs for the traveling hamburger<->X icon, and whether it has landed on
+  // the drawer's close button yet (until then the real button's icon waits).
+  const hamburgerRef = useRef(null);
+  const closeBtnRef = useRef(null);
+  const [arrived, setArrived] = useState(false);
   useEffect(() => () => clearTimeout(closeTimer.current), []);
   function closeMenu() {
     if (menuClosing) return;
@@ -56,6 +121,7 @@ export default function TopBar({ onHome, onLeaderboard, onSettings, onFriends, o
     closeTimer.current = setTimeout(() => {
       setMenuOpen(false);
       setMenuClosing(false);
+      setArrived(false);
     }, 300);
   }
   // Waiting challenge invites + incoming friend requests -> red dot on the
@@ -110,9 +176,9 @@ export default function TopBar({ onHome, onLeaderboard, onSettings, onFriends, o
     <>
     <div className="topbar">
       <div className="topbar-left">
-        <button className="topbar-icon-btn home" title="Menu" aria-label="Open menu" onClick={() => { playTapSound(); setMenuClosing(false); setMenuOpen(true); }}>
+        <button ref={hamburgerRef} className={`topbar-icon-btn home${menuOpen ? ' menu-active' : ''}`} title="Menu" aria-label="Open menu" onClick={() => { playTapSound(); setMenuClosing(false); setArrived(false); setMenuOpen(true); }}>
           {(inviteCount > 0 || unreadNotificationCount > 0) && <span className="notif-dot" aria-label={`${unreadNotificationCount} unread notifications`} />}
-          <HamburgerIcon open={menuOpen && !menuClosing} />
+          <HamburgerIcon open={false} />
         </button>
 
         <button
@@ -188,7 +254,7 @@ export default function TopBar({ onHome, onLeaderboard, onSettings, onFriends, o
           <div className="menu-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="menu-drawer-header">
               <span className="topbar-logo">Med101</span>
-              <button className="menu-close" onClick={closeMenu} aria-label="Close menu"><DrawerCloseIcon closing={menuClosing} /></button>
+              <button ref={closeBtnRef} className={`menu-close${arrived && !menuClosing ? '' : ' icon-hidden'}`} onClick={closeMenu} aria-label="Close menu"><HamburgerIcon open size={36} /></button>
             </div>
 
             <button className="menu-user menu-user-btn" onClick={() => go(onProfile)} title="Your profile">
@@ -258,6 +324,18 @@ export default function TopBar({ onHome, onLeaderboard, onSettings, onFriends, o
             <button className="menu-item signout" onClick={() => go(() => setConfirmSignOut(true))}>⏏ Sign Out</button>
           </div>
         </div>,
+        document.body,
+      )}
+
+      {menuOpen && createPortal(
+        <MenuTravelIcon
+          fromRef={hamburgerRef}
+          toRef={closeBtnRef}
+          closing={menuClosing}
+          hidden={arrived && !menuClosing}
+          onArrive={() => setArrived(true)}
+          onClick={closeMenu}
+        />,
         document.body,
       )}
     </div>
