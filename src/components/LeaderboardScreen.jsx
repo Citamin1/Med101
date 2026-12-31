@@ -33,6 +33,7 @@ export default function LeaderboardScreen({ semesterId, mainSubjectMeta, onBack,
   const [friendUids, setFriendUids] = useState([]);
   const [rows, setRows] = useState([]);
   const [myRank, setMyRank] = useState(null);
+  const [openUid, setOpenUid] = useState(null); // podium student whose details are showing
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -180,7 +181,13 @@ export default function LeaderboardScreen({ semesterId, mainSubjectMeta, onBack,
                   const r = podium[k];
                   const isMe = user && r.uid === user.uid;
                   return (
-                    <div key={r.uid} className={`lb-pod lb-pod-${k + 1}${isMe ? ' lb-pod-me' : ''}`}>
+                    <button
+                      type="button"
+                      key={r.uid}
+                      className={`lb-pod lb-pod-${k + 1}${isMe ? ' lb-pod-me' : ''}`}
+                      aria-expanded={openUid === r.uid}
+                      onClick={() => { playTapSound(); setOpenUid(openUid === r.uid ? null : r.uid); }}
+                    >
                       <div className="lb-pod-av">
                         <span className="lb-crown">{['👑', '🥈', '🥉'][k]}</span>
                         <Avatar row={r} />
@@ -188,11 +195,39 @@ export default function LeaderboardScreen({ semesterId, mainSubjectMeta, onBack,
                       <div className="lb-pod-name">{name(r)}{isMe ? ' (You)' : ''}</div>
                       <div className="lb-pod-val"><CountUp to={r.value} suffix={unit === '%' ? '%' : ''} /></div>
                       <div className="lb-pod-bar"><span>{k + 1}</span></div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
             )}
+
+            {podium.filter((r) => r.uid === openUid).map((r) => {
+              const total = r.correct + r.incorrect;
+              const accuracy = total ? Math.round((r.correct / total) * 100) : 0;
+              const secs = r.avgTimeSec != null ? Math.round(r.avgTimeSec * total) : null;
+              const h = Math.floor(secs / 3600);
+              const m = Math.floor((secs % 3600) / 60);
+              const totalTime = secs == null ? '—' : h ? `${h}h ${m}m` : `${m}m ${secs % 60}s`;
+              const stats = [
+                ['Questions', total],
+                ['Correct', r.correct],
+                ['Wrong', r.incorrect],
+                ['Accuracy', `${accuracy}%`],
+                ['Time per question', r.avgTimeSec != null ? `${r.avgTimeSec.toFixed(1)}s` : '—'],
+                ['Total time', totalTime],
+              ];
+              return (
+                <div key={r.uid} className="lb-detail glass">
+                  <div className="lb-name">#{podium.indexOf(r) + 1} · {name(r)}</div>
+                  <div className="lb-detail-grid">
+                    {stats.map(([label, val]) => (
+                      <div key={label}><b>{val}</b><span>{label}</span></div>
+                    ))}
+                  </div>
+                  <div className="lb-track"><span style={{ width: `${accuracy}%` }} /></div>
+                </div>
+              );
+            })}
 
             <div className="lb-list">
               {rest.map((row, i) => {

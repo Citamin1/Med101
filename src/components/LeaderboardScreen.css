@@ -41,6 +41,12 @@
 .lb-pod-1 .lb-pod-bar { height: 130px; } .lb-pod-2 .lb-pod-bar { height: 96px; animation-delay: .15s; } .lb-pod-3 .lb-pod-bar { height: 72px; animation-delay: .25s; }
 .lb-pod-me .lb-pod-name::after { content: ''; display: block; height: 2px; margin-top: 3px; border-radius: 2px; background: var(--c); }
 
+button.lb-pod { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.lb-detail { margin: -6px 0 14px; padding: 12px 14px; border-radius: 16px; animation: lb-pop .25s ease both; }
+.lb-detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; margin: 10px 0; text-align: center; }
+.lb-detail-grid b { display: block; font: 800 16px var(--font-display); color: var(--text); }
+.lb-detail-grid span { font-size: 11px; color: var(--text3); }
+
 /* Rows */
 .lb-list { display: grid; gap: 8px; }
 .lb-row { display: grid; grid-template-columns: 28px 40px 1fr auto; gap: 11px; align-items: center; padding: 11px 13px; border-radius: 16px; animation: lb-in .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(.35s + var(--i) * .06s); }
