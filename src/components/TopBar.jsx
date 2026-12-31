@@ -34,8 +34,15 @@ function HamburgerIcon({ open, size = 30 }) {
 // it lifts off from the X, flies back to the hamburger and turns back into
 // three lines. Rendered in its own portal above the overlay.
 const TRAVEL_BOX = 44;       // px, same as .menu-close
-const TRAVEL_FROM_SCALE = 30 / 36; // hamburger icon is 30px, the X is 36px
+const TRAVEL_FROM_SCALE = 30 / 36; // fallback: phone hamburger icon is 30px, the X is 36px
 function MenuTravelIcon({ fromRef, toRef, closing, hidden, onArrive, onClick }) {
+  // The hamburger icon's size depends on the device (see the top bar sizing
+  // media queries in tokens.css), so match the flying icon's start size to it.
+  function fromScale() {
+    const icon = fromRef.current && fromRef.current.querySelector('.hb-icon');
+    const w = icon ? icon.getBoundingClientRect().width : 0;
+    return w ? w / 36 : TRAVEL_FROM_SCALE;
+  }
   const [pos, setPos] = useState(null); // {x, y, s}
   const [open, setOpen] = useState(false);
   const [animate, setAnimate] = useState(false);
@@ -56,7 +63,7 @@ function MenuTravelIcon({ fromRef, toRef, closing, hidden, onArrive, onClick }) 
   useLayoutEffect(() => {
     if (!fromRef.current || !toRef.current) { onArrive(); return undefined; }
     setAnimate(false); setOpen(false);
-    setPos(spot(fromRef.current, TRAVEL_FROM_SCALE, false));
+    setPos(spot(fromRef.current, fromScale(), false));
     let r2;
     const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => {
       if (!toRef.current) { onArrive(); return; }
@@ -78,7 +85,7 @@ function MenuTravelIcon({ fromRef, toRef, closing, hidden, onArrive, onClick }) 
     const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => {
       if (!fromRef.current) return;
       setAnimate(true); setOpen(false);
-      setPos(spot(fromRef.current, TRAVEL_FROM_SCALE, false));
+      setPos(spot(fromRef.current, fromScale(), false));
     }); });
     return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
