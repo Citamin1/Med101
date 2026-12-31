@@ -16,6 +16,30 @@ import SignOutConfirmModal from './SignOutConfirmModal';
 // own section. Items not yet built (change user ID/password/name, a
 // dedicated profile screen, wrong/flagged questions) are left out until
 // they actually exist.
+// Three lines that morph into an X (and back) when `open` flips. The
+// animation itself lives in tokens.css (.hb-icon).
+function HamburgerIcon({ open, size = 30 }) {
+  return (
+    <svg className={`hb-icon${open ? ' is-open' : ''}`} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <line className="hb-top" x1="3" y1="6" x2="21" y2="6" />
+      <line className="hb-mid" x1="3" y1="12" x2="21" y2="12" />
+      <line className="hb-bot" x1="3" y1="18" x2="21" y2="18" />
+    </svg>
+  );
+}
+
+// Close button icon inside the drawer: mounts as three lines, then morphs
+// into an X a beat later; flips back to three lines while the drawer closes.
+function DrawerCloseIcon({ closing }) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    let r2;
+    const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => setShown(true)); });
+    return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); };
+  }, []);
+  return <HamburgerIcon open={shown && !closing} size={20} />;
+}
+
 export default function TopBar({ onHome, onLeaderboard, onSettings, onFriends, onNotifications, onProfile, onWeakTopics, onWrongFlagged, onImportantMarked, onHistory, onSearch, onAnswerKey, onPremium, onAdminNotice, onAdminExams, onAdminReports, onAdminBroadcast, onAdminBackup, onAdminSecurity, onAdminCalendar, onAdminUploadQuestions, onAdminUserDetail, onAdminAnalytics, onAdminInsights, onAdminPayments, onAdminSubscribers, onViewUser, screen }) {
   const { user, profile, isAdmin, logOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -88,11 +112,7 @@ export default function TopBar({ onHome, onLeaderboard, onSettings, onFriends, o
       <div className="topbar-left">
         <button className="topbar-icon-btn home" title="Menu" aria-label="Open menu" onClick={() => { playTapSound(); setMenuClosing(false); setMenuOpen(true); }}>
           {(inviteCount > 0 || unreadNotificationCount > 0) && <span className="notif-dot" aria-label={`${unreadNotificationCount} unread notifications`} />}
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="18" x2="21" y2="18" />
-          </svg>
+          <HamburgerIcon open={menuOpen && !menuClosing} />
         </button>
 
         <button
@@ -168,7 +188,7 @@ export default function TopBar({ onHome, onLeaderboard, onSettings, onFriends, o
           <div className="menu-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="menu-drawer-header">
               <span className="topbar-logo">Med101</span>
-              <button className="menu-close" onClick={closeMenu} aria-label="Close menu">✕</button>
+              <button className="menu-close" onClick={closeMenu} aria-label="Close menu"><DrawerCloseIcon closing={menuClosing} /></button>
             </div>
 
             <button className="menu-user menu-user-btn" onClick={() => go(onProfile)} title="Your profile">
