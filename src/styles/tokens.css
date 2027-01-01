@@ -756,34 +756,11 @@ body.light-mode .topbar-logo {
   transform: scale(0.95);
 }
 
-/* ── Top bar sizing by device ──
-   Base rules above are the phone sizing. Tablets, laptops and big monitors
-   get a proportionally larger bar (logo, tagline, hamburger, online count,
-   name) with more side padding; very narrow phones get a slightly tighter
-   one. The invisible measuring copy in App.jsx shares these classes, so the
+/* ── Top bar sizing on PC ──
+   Base rules above are the phone AND tablet sizing (unchanged). Only
+   laptop/desktop screens (1024px+) and big monitors (1600px+) get a larger
+   bar. The invisible measuring copy in App.jsx shares these classes, so the
    intro logo animation follows automatically. ── */
-@media (max-width: 359px) {
-  .topbar { padding: 5px 10px; gap: 6px; }
-  .topbar-logo { font-size: 17px; }
-  .topbar-tagline { font-size: 7px; }
-  .topbar-icon-btn.home { width: 36px; height: 36px; }
-  .topbar-icon-btn.home .hb-icon { width: 26px; height: 26px; }
-  .topbar-online { font-size: 10.5px; }
-  .topbar-user { font-size: 11.5px; max-width: 100px; }
-}
-@media (min-width: 700px) {
-  .topbar { padding: 10px clamp(20px, 3vw, 32px); gap: 12px; }
-  .topbar-left { gap: 12px; }
-  .topbar-logo { font-size: 25px; }
-  .topbar-tagline { font-size: 10px; margin-top: 2px; }
-  .topbar-icon-btn.home { width: 46px; height: 46px; }
-  .topbar-icon-btn.home .hb-icon { width: 34px; height: 34px; }
-  .topbar-right { gap: 14px; }
-  .topbar-online { font-size: 14px; gap: 6px; }
-  .topbar-online-dot { width: 8px; height: 8px; }
-  .topbar-user { font-size: 15px; max-width: 220px; padding: 5px 8px; }
-  .online-list-popover { top: 72px; right: 24px; width: min(320px, 80vw); }
-}
 @media (min-width: 1024px) {
   .topbar { padding: 12px clamp(32px, 4vw, 64px); gap: 16px; }
   .topbar-left { gap: 14px; }
